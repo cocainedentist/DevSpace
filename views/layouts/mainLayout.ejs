@@ -9,11 +9,10 @@
 </head>
 <body>
   <div class="app">
-    <!-- 왼쪽 아이콘 메뉴 바 (activeMenu: 컨트롤러가 넘겨준 현재 메뉴 이름) -->
+    <!-- 좌측 Virtical 메뉴 바 -->
     <div class="rail">
-      <a href="/profile" class="rail-logo" title="내 정보"><i class="fa-solid fa-user"></i></a>
       <nav class="rail-nav">
-        <a href="/projects" title="프로젝트" class="<%= locals.activeMenu === 'projects' ? 'active' : '' %>"><i class="fa-solid fa-house"></i></a>
+        <a href="/projects" title="홈" class="<%= locals.activeMenu === 'projects' ? 'active' : '' %>"><i class="fa-solid fa-house"></i></a>
         <a href="/tasks" title="작업" class="<%= locals.activeMenu === 'tasks' ? 'active' : '' %>"><i class="fa-solid fa-list-check"></i></a>
         <a href="/snippets" title="코드" class="<%= locals.activeMenu === 'snippets' ? 'active' : '' %>"><i class="fa-solid fa-code"></i></a>
         <a href="/notes" title="메모" class="<%= locals.activeMenu === 'notes' ? 'active' : '' %>"><i class="fa-regular fa-note-sticky"></i></a>
@@ -23,7 +22,7 @@
       <a href="/logout" class="rail-logout" title="로그아웃"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>
     </div>
 
-    <!-- 페이지마다 달라지는 본문 -->
+    <!-- body -->
     <div class="workspace">
       <%- body %>
     </div>

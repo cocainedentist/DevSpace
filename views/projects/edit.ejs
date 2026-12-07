@@ -2,10 +2,14 @@
 <div class="card auth-card">
   <a href="<%= closeHref %>" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
   <h2>프로젝트 수정</h2>
-  <p class="muted small">프로젝트 이름과 설명을 바꿀 수 있어요.</p>
+  <p class="muted small">프로젝트 이름, 설명, 기한을 바꿀 수 있어요.</p>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
   <form action="/projects/<%= project._id %>?_method=PUT" method="POST">
     <label>프로젝트 이름<input type="text" name="name" value="<%= project.name %>" required></label>
     <label>설명<textarea name="description" rows="4"><%= project.description %></textarea></label>
+    <label>기한 <span class="muted small">(선택)</span>
+      <input type="text" name="dueDate" value="<%= project.dueDate %>" placeholder="yyyy.mm.dd" pattern="^[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}$" title="yyyy.mm.dd 형식으로 입력하세요. 예) 2026.12.7 또는 2026.12.07">
+    </label>
     <button type="submit" class="primary full">저장</button>
   </form>
 </div>

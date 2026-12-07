@@ -1,22 +1,33 @@
-<!-- 내 정보 수정 창 (hoverLayout 이 어두운 배경 위에 띄워줌) -->
+<!-- 프로필 수정  -->
 <div class="card auth-card">
-  <a href="<%= closeHref %>" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
+  <a href="<%= closeHref %>" class="modal-close" title="닫기"
+    ><i class="fa-solid fa-xmark"></i
+  ></a>
   <div class="profile-head">
     <span class="avatar lg"><%= user.name[0] %></span>
     <div>
-      <h2>내 정보</h2>
-      <p class="muted small">이름과 한 줄 소개를 수정할 수 있어요.</p>
+      <h2>Edit Profile</h2>
+      <p class="muted small">프로필 수정</p>
     </div>
   </div>
   <form action="/profile?_method=PUT" method="POST">
-    <label>Email
+    <label
+      >Email
       <span class="input-icon">
-        <input type="email" value="<%= user.email %>" class="locked" disabled>
+        <input type="email" value="<%= user.email %>" class="locked" disabled />
         <i class="fa-solid fa-lock"></i>
       </span>
     </label>
-    <label>이름<input type="text" name="name" value="<%= user.name %>" required></label>
-    <label>한 줄 소개<input type="text" name="bio" value="<%= user.bio %>" placeholder="예) 백엔드와 DB를 맡고 있어요"></label>
+    <label
+      >이름<input type="text" name="name" value="<%= user.name %>" required
+    /></label>
+    <label
+      >소개<input
+        type="text"
+        name="bio"
+        value="<%= user.bio %>"
+        placeholder="안녕하세요!"
+    /></label>
     <button type="submit" class="primary full">저장</button>
   </form>
 </div>

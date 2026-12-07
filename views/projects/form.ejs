@@ -1,14 +1,15 @@
-<div class="page">
-<%- include("../partials/topbar") %>
-<div class="card narrow">
-  <h1><%= project ? "프로젝트 수정" : "새 프로젝트" %></h1>
-  <form action="/projects<%= project ? `/${project._id}?_method=PUT` : "" %>" method="POST">
-    <label>프로젝트 이름<input type="text" name="name" value="<%= project ? project.name : "" %>" required></label>
-    <label>설명<textarea name="description" rows="4"><%= project ? project.description : "" %></textarea></label>
-    <div class="actions">
-      <a href="<%= project ? `/projects/${project._id}` : "/projects" %>" class="btn">Cancel</a>
-      <button type="submit" class="primary">저장</button>
-    </div>
+<!-- 새 프로젝트 만들기 창 (hoverLayout 이 어두운 배경 위에 띄워줌) -->
+<div class="card auth-card">
+  <a href="<%= closeHref %>" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
+  <h2>새 프로젝트</h2>
+  <p class="muted small">프로젝트 이름, 설명, 기한을 입력하세요.</p>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <form action="/projects" method="POST">
+    <label>프로젝트 이름<input type="text" name="name" value="<%= input.name %>" required></label>
+    <label>설명<textarea name="description" rows="4"><%= input.description %></textarea></label>
+    <label>기한 <span class="muted small">(선택)</span>
+      <input type="text" name="dueDate" value="<%= input.dueDate %>" placeholder="yyyy.mm.dd" pattern="^[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}$" title="yyyy.mm.dd 형식으로 입력하세요. 예) 2026.12.7 또는 2026.12.07">
+    </label>
+    <button type="submit" class="primary full">만들기</button>
   </form>
-</div>
 </div>

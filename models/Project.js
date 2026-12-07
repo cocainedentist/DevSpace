@@ -7,6 +7,7 @@ const projectSchema = new mongoose.Schema(
     name: { type: String, required: true },
     description: { type: String, default: "" },
     members: [String], // 참여한 사용자 id 목록 (만든 사람 포함)
+    dueDate: { type: String, default: "" }, // 기한 (yyyy.mm.dd 형식 문자열, 없으면 "")
   },
   { timestamps: true }
 );

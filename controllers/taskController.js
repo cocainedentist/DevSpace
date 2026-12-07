@@ -1,6 +1,6 @@
 const asyncHandler = require("express-async-handler");
 const Task = require("../models/Task");
-const { loadProjectPage } = require("./projectController");
+const { loadProjectPage, formatDate } = require("./projectController");
 
 // 담당: 최서진
 // 목록(보드) 화면만 만들어진 상태입니다. 등록·수정·삭제는 projectController.js 를 참고해서 채워주세요.
@@ -34,9 +34,12 @@ const getAllTasks = asyncHandler(async (req, res) => {
     isOwner: page.isOwner,
     members: page.members,
     status: page.status,
+    createdDate: page.createdDate,
+    updatedDate: page.updatedDate,
     message: null,
     tasks: page.tasks,
     columns,
+    formatDate, // 화면에서 작업 마감일을 yyyy.mm.dd 로 표시할 때 사용
   });
 });
 

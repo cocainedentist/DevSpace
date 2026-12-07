@@ -21,8 +21,17 @@
       <% }) %>
     </div>
   <% }) %>
-  <button type="button" class="panel-add" onclick="alert('확장 예정입니다.')">
-    <i class="fa-regular fa-folder-open"></i>
-    <span>새 프로젝트 만들기</span>
-  </button>
+  <% if (!project) { %>
+    <!-- 프로젝트가 없을 때: 새 프로젝트 만들기 창으로 -->
+    <a href="/projects/new" class="panel-add">
+      <i class="fa-regular fa-folder-open"></i>
+      <span>새 프로젝트 만들기</span>
+    </a>
+  <% } else { %>
+    <!-- 프로젝트가 이미 있을 때: 다중 프로젝트는 확장 예정 -->
+    <button type="button" class="panel-add" onclick="alert('확장 예정입니다.')">
+      <i class="fa-regular fa-folder-open"></i>
+      <span>새 프로젝트 만들기</span>
+    </button>
+  <% } %>
 </div>

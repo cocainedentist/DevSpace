@@ -1,0 +1,14 @@
+<!-- 최상단 -->
+<!-- 검색창 + 내 정보 수정 -->
+<div class="top-row">
+  <form action="/search" method="POST" class="search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="text" name="keyword" placeholder="프로젝트 · 코드 · 메모 검색">
+  </form>
+  <% if (locals.userName) { %>
+    <a href="/profile" class="user-chip" title="내 정보">
+      <span class="avatar sm"><%= locals.userName[0] %></span>
+      <span><%= locals.userName %></span>
+    </a>
+  <% } %>
+</div>

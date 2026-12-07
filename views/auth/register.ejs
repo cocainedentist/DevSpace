@@ -1,7 +1,7 @@
 <div class="card auth-card">
   <a href="/" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
   <h1 class="brand"><img src="/images/logo.svg" alt="DevSpace"></h1>
-  <h2>회원가입</h2>
+  <p class="muted">DevSpace로 떠나는 여행에 참여하세요!</p>
   <% if (error) { %><p class="error"><%= error %></p><% } %>
   <form action="/register" method="POST">
     <label>이름<input type="text" name="name" required></label>
