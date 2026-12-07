@@ -1,0 +1,11 @@
+<!-- 프로젝트 수정 창 (hoverLayout 이 어두운 배경 위에 띄워줌) -->
+<div class="card auth-card">
+  <a href="<%= closeHref %>" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
+  <h2>프로젝트 수정</h2>
+  <p class="muted small">프로젝트 이름과 설명을 바꿀 수 있어요.</p>
+  <form action="/projects/<%= project._id %>?_method=PUT" method="POST">
+    <label>프로젝트 이름<input type="text" name="name" value="<%= project.name %>" required></label>
+    <label>설명<textarea name="description" rows="4"><%= project.description %></textarea></label>
+    <button type="submit" class="primary full">저장</button>
+  </form>
+</div>

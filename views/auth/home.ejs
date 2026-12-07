@@ -1,1 +1,12 @@
-<%# 첫 화면은 레이아웃(authLayout)의 소개 부분만 보여주므로 본문 없음 %>
+<!-- 첫 화면: 로고 + 간단한 소개 + 버튼 (hoverLayout, modalOpen: false) -->
+<section class="landing">
+  <img src="/images/logo.svg" alt="DevSpace" class="landing-logo">
+  <p class="landing-text">
+    흩어진 코드, 메모, 링크, 작업을 한곳에 모아<br>
+    팀과 함께 관리하는 개발자 협업 공간
+  </p>
+  <div class="landing-buttons">
+    <a href="/login" class="btn primary">로그인</a>
+    <a href="/register" class="btn">회원가입</a>
+  </div>
+</section>

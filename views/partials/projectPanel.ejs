@@ -1,4 +1,5 @@
 <!-- 왼쪽: 프로젝트 목록 -->
+<!-- 다중 프로젝트 기능은 확장 예정: 다른 프로젝트나 "새 프로젝트 만들기"를 누르면 알림창만 띄운다 -->
 <div class="card project-panel">
   <% const groups = [ { title: "내 프로젝트", list: myProjects }, { title: "공유받은 프로젝트", list: sharedProjects } ]; %>
   <% groups.forEach((group) => { %>
@@ -8,14 +9,20 @@
         <p class="panel-empty">없음</p>
       <% } %>
       <% group.list.forEach((p) => { %>
-        <a href="/projects/<%= p._id %>" class="panel-item <%= project && String(p._id) === String(project._id) ? 'selected' : '' %>">
-          <i class="fa-solid fa-table-cells-large"></i> <span><%= p.name %></span>
-        </a>
+        <% if (project && String(p._id) === String(project._id)) { %>
+          <div class="panel-item selected">
+            <i class="fa-solid fa-table-cells-large"></i> <span><%= p.name %></span>
+          </div>
+        <% } else { %>
+          <button type="button" class="panel-item" onclick="alert('확장 예정입니다.')">
+            <i class="fa-solid fa-table-cells-large"></i> <span><%= p.name %></span>
+          </button>
+        <% } %>
       <% }) %>
     </div>
   <% }) %>
-  <a href="/projects/new" class="panel-add">
+  <button type="button" class="panel-add" onclick="alert('확장 예정입니다.')">
     <i class="fa-regular fa-folder-open"></i>
     <span>새 프로젝트 만들기</span>
-  </a>
+  </button>
 </div>
