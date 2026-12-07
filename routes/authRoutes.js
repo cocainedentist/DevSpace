@@ -1,10 +1,12 @@
 const express = require("express");
 const router = express.Router();
-const { getHome, getLogin, loginUser, getRegister, registerUser, logout } = require("../controllers/authController");
+const checkLogin = require("../middlewares/checkLogin");
+const { getHome, getLogin, loginUser, getRegister, registerUser, logout, updateProfile } = require("../controllers/authController");
 
 router.get("/", getHome);
 router.route("/login").get(getLogin).post(loginUser);
 router.route("/register").get(getRegister).post(registerUser);
 router.get("/logout", logout);
+router.put("/profile", checkLogin, updateProfile); // 내 정보 수정
 
 module.exports = router;

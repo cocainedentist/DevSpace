@@ -11,7 +11,7 @@
   <div class="app">
     <!-- 왼쪽 아이콘 메뉴 바 -->
     <aside class="rail">
-      <a href="/projects" class="rail-logo" title="DevSpace"><img src="/images/logo-mark.svg" alt="DevSpace"></a>
+      <a href="#profile" class="rail-logo" title="내 정보"><i class="fa-solid fa-user"></i></a>
       <nav class="rail-nav">
         <a href="/projects" title="프로젝트"><i class="fa-solid fa-house"></i></a>
         <a href="/tasks" title="작업"><i class="fa-solid fa-list-check"></i></a>
@@ -28,6 +28,35 @@
       <%- body %>
     </div>
   </div>
+
+  <!-- 내 정보 수정 창: 로고를 누르면 주소가 #profile 이 되고 CSS(:target)로 나타난다 -->
+  <% if (locals.me) { %>
+  <div id="profile" class="modal profile-modal">
+    <a href="#" class="modal-dim" title="닫기"></a>
+    <div class="card auth-card">
+      <a href="#" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
+      <div class="profile-head">
+        <span class="avatar lg"><%= me.name.charAt(0) %></span>
+        <div>
+          <h2>내 정보</h2>
+          <p class="muted small">이름과 한 줄 소개를 수정할 수 있어요.</p>
+        </div>
+      </div>
+      <form action="/profile?_method=PUT" method="POST">
+        <input type="hidden" name="returnTo" value="<%= locals.currentPath %>">
+        <label>Email
+          <span class="input-icon">
+            <input type="email" value="<%= me.email %>" class="locked" disabled>
+            <i class="fa-solid fa-lock"></i>
+          </span>
+        </label>
+        <label>이름<input type="text" name="name" value="<%= me.name %>" maxlength="20" required></label>
+        <label>한 줄 소개<input type="text" name="bio" value="<%= me.bio %>" maxlength="60" placeholder="예) 백엔드와 DB를 맡고 있어요"></label>
+        <button type="submit" class="primary full">저장</button>
+      </form>
+    </div>
+  </div>
+  <% } %>
 
   <script>
     // 현재 주소와 같은 메뉴에 active 표시

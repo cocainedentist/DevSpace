@@ -5,6 +5,7 @@ const userSchema = new mongoose.Schema(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true }, // bcrypt 해시 저장
+    bio: { type: String, default: "" }, // 한 줄 소개 (내 정보 수정)
   },
   { timestamps: true }
 );

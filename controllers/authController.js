@@ -98,4 +98,18 @@ const logout = (req, res) => {
   res.redirect("/");
 };
 
-module.exports = { getHome, getLogin, loginUser, getRegister, registerUser, logout };
+// @desc  내 정보 수정 (이름, 한 줄 소개만 / 이메일은 수정 불가)
+// @route PUT /profile
+const updateProfile = asyncHandler(async (req, res) => {
+  const name = (req.body.name || "").trim();
+  const bio = (req.body.bio || "").trim();
+  if (name) {
+    await User.updateOne({ _id: req.userId }, { name, bio });
+  }
+  // 수정 창을 열었던 화면으로 돌아가기 (우리 사이트 안의 주소만 허용)
+  const returnTo = req.body.returnTo || "";
+  const back = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/projects";
+  res.redirect(back);
+});
+
+module.exports = { getHome, getLogin, loginUser, getRegister, registerUser, logout, updateProfile };

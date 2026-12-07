@@ -29,8 +29,8 @@ h1, h2, h3, h4, p { margin: 0; }
   display: flex; flex-direction: column; align-items: center; padding: 16px 0;
   position: sticky; top: 16px; height: calc(100vh - 32px);
 }
-.rail-logo { width: 48px; height: 48px; background: #fff; border-radius: 14px; display: grid; place-items: center; margin-bottom: 28px; }
-.rail-logo img { width: 30px; height: 30px; }
+.rail-logo { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 24px; color: #fff; font-size: 18px; text-decoration: none; opacity: .85; }
+.rail-logo:hover { opacity: 1; }
 .rail-nav { display: flex; flex-direction: column; gap: 8px; }
 .rail-nav a, .rail-logout {
   width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
@@ -228,6 +228,13 @@ button, .btn {
 .auth-card > p { margin-bottom: 20px; }
 .auth-card form + p { margin-top: 16px; }
 .auth-card h2 + form, .auth-card h2 + .error { margin-top: 18px; }
+/* 내 정보 수정 창 (메인 화면 위, 주소가 #profile 일 때만 보임) */
+.profile-modal { display: none; }
+.profile-modal:target { display: grid; }
+.profile-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-right: 36px; }
+.profile-head h2 { margin: 0 0 2px; }
+.avatar.lg { width: 52px; height: 52px; font-size: 22px; margin-left: 0; flex-shrink: 0; }
+input.locked { background: var(--soft); color: var(--muted); cursor: not-allowed; user-select: none; -webkit-user-select: none; pointer-events: none; }
 /* 입력칸 안쪽 오른쪽 아이콘 */
 .input-icon { position: relative; display: block; }
 .input-icon input { padding-right: 44px; }
@@ -251,7 +258,7 @@ button, .btn {
 @media (max-width: 640px) {
   .app { flex-direction: column; padding: 16px; }
   .rail { width: 100%; height: auto; flex-direction: row; position: static; padding: 8px; border-radius: 18px; }
-  .rail-logo { margin: 0 8px 0 0; width: 40px; height: 40px; }
+  .rail-logo { margin: 0 4px 0 0; width: 40px; height: 40px; font-size: 16px; }
   .rail-nav { flex-direction: row; gap: 2px; overflow-x: auto; }
   .rail-nav a, .rail-logout { width: 40px; height: 40px; font-size: 16px; }
   .rail-logout { margin: 0 0 0 auto; }
