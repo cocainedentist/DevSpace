@@ -8,32 +8,9 @@ const Link = require("../models/Link");
 const File = require("../models/File");
 
 // 로그인한 사용자(req.userId)가 멤버인 프로젝트만 다룬다.
-// req.userId 는 checkLogin 미들웨어에서 넣어준다.
+// req.userId, req.userName 은 checkLogin 미들웨어에서 넣어준다.
 
-// 시간대별 인사말
-const getGreeting = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return "좋은 아침이에요";
-  if (hour < 18) return "좋은 오후예요";
-  return "좋은 저녁이에요";
-};
-
-// "3시간 전" 같은 상대 시간
-const timeAgo = (date) => {
-  const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
-  if (minutes < 1) return "방금";
-  if (minutes < 60) return `${minutes}분 전`;
-  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}시간 전`;
-  if (minutes < 60 * 24 * 7) return `${Math.floor(minutes / 60 / 24)}일 전`;
-  return date.toLocaleDateString("ko-KR");
-};
-
-// 초대 결과 안내 문구 (?invite=ok 등)
-const inviteMessages = {
-  ok: "팀원을 초대했습니다.",
-  notfound: "해당 이메일로 가입한 사용자가 없습니다.",
-  already: "이미 이 프로젝트의 멤버입니다.",
-};
+const DAY = 24 * 60 * 60 * 1000; // 하루 (밀리초)
 
 // 프로젝트 화면(개요, 작업 탭) 공통 데이터
 // - 왼쪽 프로젝트 목록, 선택된 프로젝트, 멤버, 작업, 상태
@@ -42,14 +19,15 @@ const loadProjectPage = async (req, selectedId) => {
   const projects = await Project.find({ members: req.userId }).sort({ updatedAt: "desc" });
 
   // 왼쪽 목록: 내가 만든 프로젝트 / 공유받은 프로젝트
-  const myProjects = projects.filter((p) => String(p.userId) === req.userId);
-  const sharedProjects = projects.filter((p) => String(p.userId) !== req.userId);
+  const myProjects = projects.filter((p) => p.userId === req.userId);
+  const sharedProjects = projects.filter((p) => p.userId !== req.userId);
 
   // 선택된 프로젝트 (id가 없으면 가장 최근 프로젝트)
   let project = null;
   if (selectedId) {
-    project = projects.find((p) => String(p._id) === selectedId);
-    if (!project) return { notFound: true };
+    const found = projects.filter((p) => String(p._id) === selectedId);
+    if (found.length === 0) return { notFound: true };
+    project = found[0];
   } else if (projects.length > 0) {
     project = projects[0];
   }
@@ -58,32 +36,39 @@ const loadProjectPage = async (req, selectedId) => {
   let tasks = [];
   let status = "시작 전";
   if (project) {
-    members = await User.find({ _id: project.members }).select("name email");
-    tasks = await Task.find({ projectId: project._id }).sort({ dueDate: "asc" });
+    // 멤버 id 하나씩 사용자 정보 찾기
+    for (let i = 0; i < project.members.length; i++) {
+      const user = await User.findById(project.members[i]);
+      if (user) {
+        members.push({ id: String(user._id), name: user.name, email: user.email });
+      }
+    }
+    tasks = await Task.find({ projectId: String(project._id) }).sort({ dueDate: "asc" });
     const doneCount = tasks.filter((t) => t.status === "done").length;
     if (tasks.length > 0) status = doneCount === tasks.length ? "완료" : "진행 중";
   }
 
   return {
-    greeting: getGreeting(),
     myProjects,
     sharedProjects,
     project,
-    isOwner: project ? String(project.userId) === req.userId : false,
+    isOwner: project ? project.userId === req.userId : false,
     members,
     tasks,
     status,
-    inviteMessage: inviteMessages[req.query.invite] || null,
   };
 };
 
 // 메인 대시보드(개요) 화면 그리기
-const renderDashboard = async (req, res, selectedId) => {
+// message: 화면 위에 보여줄 안내 문구 (팀원 초대 실패 등), 없으면 null
+const renderDashboard = async (req, res, selectedId, message) => {
   const page = await loadProjectPage(req, selectedId);
   if (page.notFound) {
-    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다." });
+    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다.", userName: req.userName });
   }
-  const { project, members, tasks } = page;
+  const project = page.project;
+  const members = page.members;
+  const tasks = page.tasks;
 
   let counts = { tasks: 0, done: 0, percent: 0, snippets: 0, notes: 0, links: 0, files: 0 };
   let recent = [];
@@ -91,67 +76,69 @@ const renderDashboard = async (req, res, selectedId) => {
   let myTasks = [];
 
   if (project) {
-    const projectId = project._id;
+    const projectId = String(project._id);
+
+    // 종류별로 최근에 바뀐 순서로 가져오기
+    const snippets = await Snippet.find({ projectId }).sort({ updatedAt: "desc" });
+    const notes = await Note.find({ projectId }).sort({ updatedAt: "desc" });
+    const links = await Link.find({ projectId }).sort({ updatedAt: "desc" });
+    const files = await File.find({ projectId }).sort({ updatedAt: "desc" });
 
     // 기능별 개수
     const doneCount = tasks.filter((t) => t.status === "done").length;
     counts = {
       tasks: tasks.length,
       done: doneCount,
-      percent: tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 0,
-      snippets: await Snippet.countDocuments({ projectId }),
-      notes: await Note.countDocuments({ projectId }),
-      links: await Link.countDocuments({ projectId }),
-      files: await File.countDocuments({ projectId }),
+      percent: tasks.length > 0 ? Math.floor((doneCount / tasks.length) * 100) : 0,
+      snippets: snippets.length,
+      notes: notes.length,
+      links: links.length,
+      files: files.length,
     };
 
-    // 최근 활동: 코드·메모·링크·파일 중 최근에 바뀐 것 6개
-    const snippets = await Snippet.find({ projectId }).sort({ updatedAt: "desc" }).limit(6);
-    const notes = await Note.find({ projectId }).sort({ updatedAt: "desc" }).limit(6);
-    const links = await Link.find({ projectId }).sort({ updatedAt: "desc" }).limit(6);
-    const files = await File.find({ projectId }).sort({ updatedAt: "desc" }).limit(6);
-    snippets.forEach((s) => recent.push({ type: "코드", icon: "fa-solid fa-code", title: s.title, href: `/snippets/${s._id}`, date: s.updatedAt }));
-    notes.forEach((n) => recent.push({ type: "메모", icon: "fa-regular fa-note-sticky", title: n.title, href: `/notes/${n._id}`, date: n.updatedAt }));
-    links.forEach((l) => recent.push({ type: "링크", icon: "fa-solid fa-link", title: l.title, href: `/links/${l._id}`, date: l.updatedAt }));
-    files.forEach((f) => recent.push({ type: "파일", icon: "fa-regular fa-file", title: f.fileName, href: `/files/${f._id}`, date: f.updatedAt }));
-    recent.sort((a, b) => b.date - a.date);
-    recent = recent.slice(0, 6);
-    recent.forEach((r) => {
-      r.time = timeAgo(r.date);
-    });
+    // 최근 활동: 종류별로 최근 2개씩
+    for (let i = 0; i < snippets.length && i < 2; i++) {
+      recent.push({ type: "코드", icon: "fa-solid fa-code", title: snippets[i].title, href: `/snippets/${snippets[i]._id}`, date: snippets[i].updatedAt.toLocaleDateString("ko-KR") });
+    }
+    for (let i = 0; i < notes.length && i < 2; i++) {
+      recent.push({ type: "메모", icon: "fa-regular fa-note-sticky", title: notes[i].title, href: `/notes/${notes[i]._id}`, date: notes[i].updatedAt.toLocaleDateString("ko-KR") });
+    }
+    for (let i = 0; i < links.length && i < 2; i++) {
+      recent.push({ type: "링크", icon: "fa-solid fa-link", title: links[i].title, href: `/links/${links[i]._id}`, date: links[i].updatedAt.toLocaleDateString("ko-KR") });
+    }
+    for (let i = 0; i < files.length && i < 2; i++) {
+      recent.push({ type: "파일", icon: "fa-regular fa-file", title: files[i].fileName, href: `/files/${files[i]._id}`, date: files[i].updatedAt.toLocaleDateString("ko-KR") });
+    }
 
-    // 다가오는 마감: 끝나지 않은 작업 중 7일 안에 마감 (지난 것 포함)
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const weekLater = new Date(today.getTime() + 8 * 24 * 60 * 60 * 1000);
-    upcoming = tasks
-      .filter((t) => t.status !== "done" && t.dueDate && t.dueDate < weekLater)
-      .slice(0, 6)
-      .map((t) => {
-        const assignee = members.find((m) => String(m._id) === String(t.assignee));
-        return {
-          title: t.title,
-          due: `${t.dueDate.getMonth() + 1}/${t.dueDate.getDate()}`,
-          overdue: t.dueDate < today,
-          assignee: assignee ? assignee.name : "",
-        };
+    // 다가오는 마감: 끝나지 않은 작업 중 7일 안에 마감 (지난 것 포함, 최대 6개)
+    const soon = tasks.filter((t) => t.status !== "done" && t.dueDate && t.dueDate.getTime() < Date.now() + 7 * DAY);
+    for (let i = 0; i < soon.length && i < 6; i++) {
+      const t = soon[i];
+      const assignee = members.filter((m) => m.id === t.assignee);
+      upcoming.push({
+        title: t.title,
+        due: t.dueDate.toLocaleDateString("ko-KR"),
+        overdue: t.dueDate.getTime() + DAY < Date.now(), // 마감일이 지났으면 true
+        assignee: assignee.length > 0 ? assignee[0].name : "",
       });
+    }
 
     // 내 할 일: 나에게 배정된, 끝나지 않은 작업
-    myTasks = tasks.filter((t) => String(t.assignee) === req.userId && t.status !== "done").slice(0, 5);
+    myTasks = tasks.filter((t) => t.assignee === req.userId && t.status !== "done");
   }
 
   res.render("projects/dashboard", {
-    greeting: page.greeting,
+    title: project ? project.name : "대시보드",
+    userName: req.userName,
+    activeMenu: "projects",
+    activeTab: "overview",
     myProjects: page.myProjects,
     sharedProjects: page.sharedProjects,
     project,
     isOwner: page.isOwner,
     members,
     status: page.status,
-    inviteMessage: page.inviteMessage,
-    title: project ? project.name : "대시보드",
-    activeTab: "overview",
+    message: message || null,
     counts,
     recent,
     upcoming,
@@ -162,13 +149,13 @@ const renderDashboard = async (req, res, selectedId) => {
 // @desc  메인 대시보드 (가장 최근 프로젝트)
 // @route GET /projects
 const getAllProjects = asyncHandler(async (req, res) => {
-  await renderDashboard(req, res, null);
+  await renderDashboard(req, res, null, null);
 });
 
 // @desc  프로젝트 생성 폼
 // @route GET /projects/new
 const addProjectForm = (req, res) => {
-  res.render("projects/form", { title: "새 프로젝트", project: null, greeting: getGreeting() });
+  res.render("projects/form", { title: "새 프로젝트", project: null, userName: req.userName, activeMenu: "projects" });
 };
 
 // @desc  프로젝트 생성
@@ -176,13 +163,13 @@ const addProjectForm = (req, res) => {
 const createProject = asyncHandler(async (req, res) => {
   const { name, description } = req.body;
   if (!name) {
-    return res.status(400).render("projects/form", { title: "새 프로젝트", project: null });
+    return res.status(400).render("projects/form", { title: "새 프로젝트", project: null, userName: req.userName, activeMenu: "projects" });
   }
   const project = await Project.create({
     userId: req.userId,
     name,
     description,
-    members: [req.userId],
+    members: [req.userId], // 만든 사람도 멤버
   });
   res.redirect(`/projects/${project._id}`);
 });
@@ -190,7 +177,7 @@ const createProject = asyncHandler(async (req, res) => {
 // @desc  메인 대시보드 (선택한 프로젝트)
 // @route GET /projects/:projectId
 const getProject = asyncHandler(async (req, res) => {
-  await renderDashboard(req, res, req.params.projectId);
+  await renderDashboard(req, res, req.params.projectId, null);
 });
 
 // @desc  프로젝트 수정 폼
@@ -198,9 +185,9 @@ const getProject = asyncHandler(async (req, res) => {
 const editProjectForm = asyncHandler(async (req, res) => {
   const project = await Project.findOne({ _id: req.params.projectId, members: req.userId });
   if (!project) {
-    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다." });
+    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다.", userName: req.userName });
   }
-  res.render("projects/form", { title: "프로젝트 수정", project });
+  res.render("projects/form", { title: "프로젝트 수정", project, userName: req.userName, activeMenu: "projects" });
 });
 
 // @desc  프로젝트 수정
@@ -228,20 +215,19 @@ const addMember = asyncHandler(async (req, res) => {
   const projectId = req.params.projectId;
   const project = await Project.findOne({ _id: projectId, members: req.userId });
   if (!project) {
-    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다." });
+    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다.", userName: req.userName });
   }
-  const email = (req.body.email || "").toLowerCase();
+  const email = req.body.email.toLowerCase();
   const user = await User.findOne({ email });
   if (!user) {
-    return res.redirect(`/projects/${projectId}?invite=notfound`);
+    return renderDashboard(req, res, projectId, "해당 이메일로 가입한 사용자가 없습니다.");
   }
-  const already = project.members.some((m) => String(m) === String(user._id));
-  if (already) {
-    return res.redirect(`/projects/${projectId}?invite=already`);
+  if (project.members.includes(String(user._id))) {
+    return renderDashboard(req, res, projectId, "이미 이 프로젝트의 멤버입니다.");
   }
-  project.members.push(user._id);
+  project.members.push(String(user._id));
   await project.save();
-  res.redirect(`/projects/${projectId}?invite=ok`);
+  res.redirect(`/projects/${projectId}`);
 });
 
 module.exports = {

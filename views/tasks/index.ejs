@@ -7,8 +7,8 @@
     <!-- 작업 보드 -->
     <section class="card">
       <div class="board">
-        <% columns.forEach(function (col) { %>
-          <% const colTasks = tasks.filter(function (t) { return t.status === col.key; }); %>
+        <% columns.forEach((col) => { %>
+          <% const colTasks = tasks.filter((t) => t.status === col.key); %>
           <section class="column">
             <div class="column-head">
               <span><span class="status-dot <%= col.key %>"></span><%= col.label %> <span class="muted"><%= colTasks.length %></span></span>
@@ -18,17 +18,18 @@
             <% if (colTasks.length === 0) { %>
               <p class="column-empty">작업 없음</p>
             <% } %>
-            <% colTasks.forEach(function (t) { %>
-              <% const assignee = members.find(function (m) { return String(m._id) === String(t.assignee); }); %>
+            <% colTasks.forEach((t) => { %>
+              <% const found = members.filter((m) => m.id === t.assignee); %>
+              <% const assignee = found.length > 0 ? found[0] : null; %>
               <article class="task-card">
                 <div class="task-tags">
                   <span class="tag dark"><%= col.label %></span>
-                  <% if (t.dueDate) { %><span class="tag"><%= (t.dueDate.getMonth() + 1) + "/" + t.dueDate.getDate() %></span><% } %>
+                  <% if (t.dueDate) { %><span class="tag"><%= t.dueDate.toLocaleDateString("ko-KR") %></span><% } %>
                 </div>
                 <p class="task-title"><%= t.title %></p>
                 <div class="task-foot">
                   <% if (assignee) { %>
-                    <span class="avatar sm" title="<%= assignee.name %>"><%= assignee.name.charAt(0) %></span>
+                    <span class="avatar sm" title="<%= assignee.name %>"><%= assignee.name[0] %></span>
                     <span class="muted small"><%= assignee.name %></span>
                   <% } else { %>
                     <span class="muted small">담당자 없음</span>

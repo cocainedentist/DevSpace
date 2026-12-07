@@ -1,4 +1,4 @@
-require("dotenv").config({ quiet: true });
+require("dotenv").config();
 const express = require("express");
 const expressLayouts = require("express-ejs-layouts");
 const cookieParser = require("cookie-parser");
@@ -41,14 +41,17 @@ app.use("/ai", checkLogin, require("./routes/aiRoutes"));
 
 // 404
 app.use((req, res) => {
-  res.status(404).render("error", { title: "404", message: "페이지를 찾을 수 없습니다." });
+  res
+    .status(404)
+    .render("error", { title: "404", message: "페이지를 찾을 수 없습니다." });
 });
 
 // 에러 처리 미들웨어
 app.use((err, req, res, next) => {
-  if (err.name === "CastError") err.status = 404; // 잘못된 형식의 id
   if (!err.status || err.status >= 500) console.error(err);
-  res.status(err.status || 500).render("error", { title: "오류", message: err.message });
+  res
+    .status(err.status || 500)
+    .render("error", { title: "오류", message: err.message });
 });
 
 app.listen(port, () => {

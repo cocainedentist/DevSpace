@@ -14,25 +14,27 @@ const columns = [
 ];
 
 // @desc  작업 보드 (프로젝트의 작업 탭)
-// @route GET /tasks?projectId=
+// @route GET /tasks                     → 가장 최근 프로젝트의 작업
+// @route GET /tasks/project/:projectId  → 선택한 프로젝트의 작업
 const getAllTasks = asyncHandler(async (req, res) => {
-  const page = await loadProjectPage(req, req.query.projectId);
+  const page = await loadProjectPage(req, req.params.projectId);
   if (page.notFound) {
-    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다." });
+    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다.", userName: req.userName });
   }
-  if (!page.project) return res.redirect("/projects"); // 프로젝트가 하나도 없으면 첫 화면으로
+  if (!page.project) return res.redirect("/projects"); // 프로젝트가 하나도 없으면 대시보드로
 
   res.render("tasks/index", {
     title: `작업 · ${page.project.name}`,
-    greeting: page.greeting,
+    userName: req.userName,
+    activeMenu: "tasks",
+    activeTab: "tasks",
     myProjects: page.myProjects,
     sharedProjects: page.sharedProjects,
     project: page.project,
     isOwner: page.isOwner,
     members: page.members,
     status: page.status,
-    inviteMessage: page.inviteMessage,
-    activeTab: "tasks",
+    message: null,
     tasks: page.tasks,
     columns,
   });
@@ -41,25 +43,25 @@ const getAllTasks = asyncHandler(async (req, res) => {
 // @route POST /tasks
 const createTask = asyncHandler(async (req, res) => {
   // TODO
-  res.status(501).render("todo", { title: "작업 관리", route: "POST /tasks" });
+  res.status(501).render("todo", { title: "작업 관리", userName: req.userName, activeMenu: "tasks", route: "POST /tasks" });
 });
 
 // @route GET /tasks/:taskId
 const getTask = asyncHandler(async (req, res) => {
   // TODO
-  res.status(501).render("todo", { title: "작업 관리", route: "GET /tasks/:taskId" });
+  res.status(501).render("todo", { title: "작업 관리", userName: req.userName, activeMenu: "tasks", route: "GET /tasks/:taskId" });
 });
 
 // @route PUT /tasks/:taskId
 const updateTask = asyncHandler(async (req, res) => {
   // TODO
-  res.status(501).render("todo", { title: "작업 관리", route: "PUT /tasks/:taskId" });
+  res.status(501).render("todo", { title: "작업 관리", userName: req.userName, activeMenu: "tasks", route: "PUT /tasks/:taskId" });
 });
 
 // @route DELETE /tasks/:taskId
 const deleteTask = asyncHandler(async (req, res) => {
   // TODO
-  res.status(501).render("todo", { title: "작업 관리", route: "DELETE /tasks/:taskId" });
+  res.status(501).render("todo", { title: "작업 관리", userName: req.userName, activeMenu: "tasks", route: "DELETE /tasks/:taskId" });
 });
 
 module.exports = { getAllTasks, createTask, getTask, updateTask, deleteTask };

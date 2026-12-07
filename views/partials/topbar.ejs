@@ -1,10 +1,10 @@
 <!-- 상단: 인사말 + 전체 검색 -->
-<header class="card topbar">
+<div class="card topbar">
   <h1 class="greeting">
-    <% if (locals.userName) { %><%= locals.greeting || "안녕하세요" %>, <%= locals.userName %>님 👋<% } else { %>DevSpace<% } %>
+    <% if (locals.userName) { %>안녕하세요, <%= locals.userName %>님 👋<% } else { %>DevSpace<% } %>
   </h1>
-  <form action="/search" method="GET" class="search">
+  <form action="/search" method="POST" class="search">
     <i class="fa-solid fa-magnifying-glass"></i>
-    <input type="search" name="q" placeholder="프로젝트, 코드, 메모 검색...">
+    <input type="text" name="keyword" placeholder="프로젝트, 코드, 메모 검색...">
   </form>
-</header>
+</div>

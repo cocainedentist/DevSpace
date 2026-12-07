@@ -83,7 +83,7 @@ const registerUser = asyncHandler(async (req, res) => {
       return res.status(400).render("auth/register", { title: "회원가입", error: "이미 가입된 이메일입니다.", layout: authLayout });
     }
     const hashedPassword = await bcrypt.hash(password, 10);
-    await User.create({ name, email, password: hashedPassword });
+    await User.create({ name, email: email.toLowerCase(), password: hashedPassword }); // 이메일은 소문자로 저장
   } catch (err) {
     console.log(err.message);
     return res.status(500).render("auth/register", { title: "회원가입", error: "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.", layout: authLayout });
@@ -98,18 +98,30 @@ const logout = (req, res) => {
   res.redirect("/");
 };
 
+// @desc  내 정보 화면 (어두운 배경 위에 수정 창)
+// @route GET /profile
+const getProfile = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.userId);
+  if (!user) {
+    res.clearCookie("token");
+    return res.redirect("/");
+  }
+  res.render("auth/profile", { title: "내 정보", user, userName: req.userName, activeMenu: "profile" });
+});
+
 // @desc  내 정보 수정 (이름, 한 줄 소개만 / 이메일은 수정 불가)
 // @route PUT /profile
 const updateProfile = asyncHandler(async (req, res) => {
-  const name = (req.body.name || "").trim();
-  const bio = (req.body.bio || "").trim();
-  if (name) {
-    await User.updateOne({ _id: req.userId }, { name, bio });
+  const { name, bio } = req.body;
+  if (!name) {
+    return res.redirect("/profile");
   }
-  // 수정 창을 열었던 화면으로 돌아가기 (우리 사이트 안의 주소만 허용)
-  const returnTo = req.body.returnTo || "";
-  const back = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/projects";
-  res.redirect(back);
+  await User.findByIdAndUpdate(req.userId, { name, bio });
+
+  // 토큰 안의 이름도 바뀐 이름으로 다시 만들어 저장 (화면 인사말에 바로 반영)
+  const token = jwt.sign({ id: req.userId, name }, jwtSecret, { expiresIn: "1d" });
+  res.cookie("token", token, { httpOnly: true });
+  res.redirect("/projects");
 });
 
-module.exports = { getHome, getLogin, loginUser, getRegister, registerUser, logout, updateProfile };
+module.exports = { getHome, getLogin, loginUser, getRegister, registerUser, logout, getProfile, updateProfile };

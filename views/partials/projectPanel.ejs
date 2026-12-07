@@ -1,21 +1,21 @@
 <!-- 왼쪽: 프로젝트 목록 -->
-<aside class="card project-panel">
+<div class="card project-panel">
   <% const groups = [ { title: "내 프로젝트", list: myProjects }, { title: "공유받은 프로젝트", list: sharedProjects } ]; %>
-  <% groups.forEach(function (group) { %>
-    <section class="panel-group">
+  <% groups.forEach((group) => { %>
+    <div class="panel-group">
       <h4 class="panel-title"><%= group.title %> <span class="muted"><%= group.list.length %></span></h4>
       <% if (group.list.length === 0) { %>
         <p class="panel-empty">없음</p>
       <% } %>
-      <% group.list.forEach(function (p) { %>
+      <% group.list.forEach((p) => { %>
         <a href="/projects/<%= p._id %>" class="panel-item <%= project && String(p._id) === String(project._id) ? 'selected' : '' %>">
           <i class="fa-solid fa-table-cells-large"></i> <span><%= p.name %></span>
         </a>
       <% }) %>
-    </section>
+    </div>
   <% }) %>
   <a href="/projects/new" class="panel-add">
     <i class="fa-regular fa-folder-open"></i>
     <span>새 프로젝트 만들기</span>
   </a>
-</aside>
+</div>
