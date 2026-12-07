@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= locals.title %> · DevSpace</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 좌측 Virtical 메뉴 바 -->
+    <div class="rail">
+      <nav class="rail-nav">
+        <a href="/projects" title="홈" class="<%= locals.activeMenu === 'projects' ? 'active' : '' %>"><i class="fa-solid fa-house"></i></a>
+        <a href="/tasks" title="작업" class="<%= locals.activeMenu === 'tasks' ? 'active' : '' %>"><i class="fa-solid fa-list-check"></i></a>
+        <a href="/snippets" title="코드" class="<%= locals.activeMenu === 'snippets' ? 'active' : '' %>"><i class="fa-solid fa-code"></i></a>
+        <a href="/notes" title="메모" class="<%= locals.activeMenu === 'notes' ? 'active' : '' %>"><i class="fa-regular fa-note-sticky"></i></a>
+        <a href="/links" title="링크" class="<%= locals.activeMenu === 'links' ? 'active' : '' %>"><i class="fa-solid fa-link"></i></a>
+        <a href="/files" title="파일" class="<%= locals.activeMenu === 'files' ? 'active' : '' %>"><i class="fa-regular fa-folder"></i></a>
+      </nav>
+      <a href="/logout" class="rail-logout" title="로그아웃"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+    </div>
+
+    <!-- body -->
+    <div class="workspace">
+      <%- body %>
+    </div>
+  </div>
+</body>
+</html>

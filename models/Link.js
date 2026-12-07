@@ -2,8 +2,8 @@ const mongoose = require("mongoose");
 
 const linkSchema = new mongoose.Schema(
   {
-    projectId: { type: mongoose.Schema.Types.ObjectId, ref: "Project", required: true },
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    projectId: { type: String, required: true },
+    userId: { type: String }, // 작성자 id
     title: { type: String, required: true },
     url: { type: String, required: true },
     description: { type: String, default: "" },

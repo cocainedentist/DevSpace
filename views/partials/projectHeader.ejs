@@ -1,0 +1,94 @@
+<!-- Project Header = 검색 / 이름, 상태, 멤버, 초대, 추가 / 탭 -->
+<div class="card proj-header">
+  <div class="proj-top">
+    <%- include("searchBar") %>
+  </div>
+
+  <div class="project-head">
+    <div>
+      <p class="crumb"><i class="fa-regular fa-eye"></i> <%= isOwner ? "내 프로젝트" : "공유됨" %></p>
+      <div class="project-title">
+        <h2 class="project-name"><%= project.name %></h2>
+        <!-- i 아이콘에 마우스를 올리면 생성일, 마지막 수정이 보임 (CSS :hover) -->
+        <div class="info">
+          <i class="fa-solid fa-circle-info"></i>
+          <div class="info-box">
+            <p><span class="muted">생성일</span> <%= createdDate %></p>
+            <p><span class="muted">마지막 수정</span> <%= updatedDate %></p>
+          </div>
+        </div>
+      </div>
+      <p class="project-meta">
+        <span class="badge"><%= status %></span>
+        <% if (project.dueDate) { %>
+          <span class="sep"></span>
+          <span class="muted">기한</span> <%= project.dueDate %>
+        <% } %>
+      </p>
+      <% if (project.description) { %><p class="muted desc"><%= project.description %></p><% } %>
+    </div>
+
+    <div class="project-actions">
+      <!-- 멤버 (최대 4명까지 표시) -->
+      <div class="avatars">
+        <% for (let i = 0; i < members.length && i < 4; i++) { %>
+          <span class="avatar" title="<%= members[i].name %> (<%= members[i].email %>)"><%= members[i].name[0] %></span>
+        <% } %>
+        <% if (members.length > 4) { %><span class="avatar more">+<%= members.length - 4 %></span><% } %>
+      </div>
+
+      <!-- 메뉴: 마우스를 올리면 열림 (CSS :hover) -->
+      <div class="menu">
+        <button type="button" class="btn" title="팀원 초대"><i class="fa-solid fa-user-plus"></i> 초대</button>
+        <div class="menu-list invite">
+          <form action="/projects/<%= project._id %>/members" method="POST">
+            <label>가입한 이메일로 초대
+              <input type="email" name="email" placeholder="teammate@example.com" required>
+            </label>
+            <button type="submit" class="primary full">초대하기</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="menu">
+        <button type="button" class="btn primary"><i class="fa-solid fa-plus"></i> 추가 <i class="fa-solid fa-chevron-down tiny"></i></button>
+        <div class="menu-list">
+          <a href="/tasks/project/<%= project._id %>"><i class="fa-solid fa-list-check"></i> 작업</a>
+          <a href="/snippets/project/<%= project._id %>"><i class="fa-solid fa-code"></i> 코드</a>
+          <a href="/notes/project/<%= project._id %>"><i class="fa-regular fa-note-sticky"></i> 메모</a>
+          <a href="/links/project/<%= project._id %>"><i class="fa-solid fa-link"></i> 링크</a>
+          <a href="/files/project/<%= project._id %>"><i class="fa-regular fa-file"></i> 파일</a>
+        </div>
+      </div>
+
+      <div class="menu">
+        <button type="button" class="btn icon" title="더보기"><i class="fa-solid fa-ellipsis"></i></button>
+        <div class="menu-list">
+          <a href="/projects/<%= project._id %>/edit"><i class="fa-regular fa-pen-to-square"></i> 프로젝트 수정</a>
+          <% if (isOwner) { %>
+            <form action="/projects/<%= project._id %>?_method=DELETE" method="POST">
+              <button type="submit" class="danger"><i class="fa-regular fa-trash-can"></i> 프로젝트 삭제</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if (message) { %><p class="notice"><%= message %></p><% } %>
+
+  <!-- 탭 -->
+  <% const tabs = [
+    { key: "overview", label: "개요", icon: "fa-solid fa-house", href: "/projects/" + project._id },
+    { key: "tasks", label: "작업", icon: "fa-solid fa-list-check", href: "/tasks/project/" + project._id },
+    { key: "snippets", label: "코드", icon: "fa-solid fa-code", href: "/snippets/project/" + project._id },
+    { key: "notes", label: "메모", icon: "fa-regular fa-note-sticky", href: "/notes/project/" + project._id },
+    { key: "links", label: "링크", icon: "fa-solid fa-link", href: "/links/project/" + project._id },
+    { key: "files", label: "파일", icon: "fa-regular fa-folder", href: "/files/project/" + project._id },
+  ]; %>
+  <nav class="tabs">
+    <% tabs.forEach((t) => { %>
+      <a href="<%= t.href %>" class="<%= activeTab === t.key ? 'active' : '' %>"><i class="<%= t.icon %>"></i> <%= t.label %></a>
+    <% }) %>
+  </nav>
+</div>

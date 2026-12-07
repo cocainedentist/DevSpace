@@ -1,0 +1,37 @@
+<!-- 왼쪽: 프로젝트 목록 -->
+<!-- 다중 프로젝트 기능은 확장 예정: 다른 프로젝트나 "새 프로젝트 만들기"를 누르면 알림창만 띄운다 -->
+<div class="card project-panel">
+  <% const groups = [ { title: "내 프로젝트", list: myProjects }, { title: "공유받은 프로젝트", list: sharedProjects } ]; %>
+  <% groups.forEach((group) => { %>
+    <div class="panel-group">
+      <h4 class="panel-title"><%= group.title %> <span class="muted"><%= group.list.length %></span></h4>
+      <% if (group.list.length === 0) { %>
+        <p class="panel-empty">없음</p>
+      <% } %>
+      <% group.list.forEach((p) => { %>
+        <% if (project && String(p._id) === String(project._id)) { %>
+          <div class="panel-item selected">
+            <i class="fa-solid fa-table-cells-large"></i> <span><%= p.name %></span>
+          </div>
+        <% } else { %>
+          <button type="button" class="panel-item" onclick="alert('확장 예정입니다.')">
+            <i class="fa-solid fa-table-cells-large"></i> <span><%= p.name %></span>
+          </button>
+        <% } %>
+      <% }) %>
+    </div>
+  <% }) %>
+  <% if (!project) { %>
+    <!-- 프로젝트가 없을 때: 새 프로젝트 만들기 창으로 -->
+    <a href="/projects/new" class="panel-add">
+      <i class="fa-regular fa-folder-open"></i>
+      <span>새 프로젝트 만들기</span>
+    </a>
+  <% } else { %>
+    <!-- 프로젝트가 이미 있을 때: 다중 프로젝트는 확장 예정 -->
+    <button type="button" class="panel-add" onclick="alert('확장 예정입니다.')">
+      <i class="fa-regular fa-folder-open"></i>
+      <span>새 프로젝트 만들기</span>
+    </button>
+  <% } %>
+</div>

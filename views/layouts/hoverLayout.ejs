@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= locals.title %> · DevSpace</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+  <% if (locals.modalOpen === false) { %>
+    <!-- 첫 화면 전용 -->
+    <%- body %>
+  <% } else { %>
+    <!-- closeHref = 바깥 부분을 누르면 이동할 페이지  -->
+    <div class="modal">
+      <a href="<%= locals.closeHref || '/' %>" class="modal-dim" title="닫기"></a>
+      <%- body %>
+    </div>
+  <% } %>
+</body>
+</html>

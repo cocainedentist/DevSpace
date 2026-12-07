@@ -1,0 +1,45 @@
+<div class="dashboard">
+  <%- include("../partials/projectPanel") %>
+
+  <div class="main-col">
+    <%- include("../partials/projectHeader") %>
+
+    <!-- 작업 보드 -->
+    <section class="card">
+      <div class="board">
+        <% columns.forEach((col) => { %>
+          <% const colTasks = tasks.filter((t) => t.status === col.key); %>
+          <section class="column">
+            <div class="column-head">
+              <span><span class="status-dot <%= col.key %>"></span><%= col.label %> <span class="muted"><%= colTasks.length %></span></span>
+              <%# TODO: 작업 등록 기능 만든 뒤 링크 연결 %>
+              <span class="muted" title="작업 추가 (준비 중)"><i class="fa-solid fa-plus"></i></span>
+            </div>
+            <% if (colTasks.length === 0) { %>
+              <p class="column-empty">작업 없음</p>
+            <% } %>
+            <% colTasks.forEach((t) => { %>
+              <% const found = members.filter((m) => m.id === t.assignee); %>
+              <% const assignee = found.length > 0 ? found[0] : null; %>
+              <article class="task-card">
+                <div class="task-tags">
+                  <span class="tag dark"><%= col.label %></span>
+                  <% if (t.dueDate) { %><span class="tag"><%= formatDate(t.dueDate) %></span><% } %>
+                </div>
+                <p class="task-title"><%= t.title %></p>
+                <div class="task-foot">
+                  <% if (assignee) { %>
+                    <span class="avatar sm" title="<%= assignee.name %>"><%= assignee.name[0] %></span>
+                    <span class="muted small"><%= assignee.name %></span>
+                  <% } else { %>
+                    <span class="muted small">담당자 없음</span>
+                  <% } %>
+                </div>
+              </article>
+            <% }) %>
+          </section>
+        <% }) %>
+      </div>
+    </section>
+  </div>
+</div>
