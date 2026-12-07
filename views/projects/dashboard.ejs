@@ -1,42 +1,9 @@
 <div class="dashboard">
-  <!-- 왼쪽: 프로젝트 목록 -->
-  <aside class="card project-panel">
-    <% const groups = [ { title: "내 프로젝트", list: myProjects }, { title: "공유받은 프로젝트", list: sharedProjects } ]; %>
-    <% groups.forEach(function (group) { %>
-      <section class="panel-group">
-        <h4 class="panel-title"><i class="fa-solid fa-chevron-down"></i> <%= group.title %></h4>
-        <% if (group.list.length === 0) { %>
-          <p class="panel-empty">없음</p>
-        <% } %>
-        <% group.list.forEach(function (p) { %>
-          <% const selected = project && String(p._id) === String(project._id); %>
-          <a href="/projects/<%= p._id %>" class="panel-item <%= selected ? 'selected' : '' %>">
-            <i class="fa-solid fa-table-cells-large"></i> <span><%= p.name %></span>
-            <% if (selected) { %><i class="fa-solid fa-chevron-down end"></i><% } %>
-          </a>
-          <% if (selected) { %>
-            <div class="panel-sub">
-              <a href="/tasks?projectId=<%= p._id %>">작업</a>
-              <a href="/snippets?projectId=<%= p._id %>">코드</a>
-              <a href="/notes?projectId=<%= p._id %>">메모</a>
-              <a href="/links?projectId=<%= p._id %>">링크</a>
-              <a href="/files?projectId=<%= p._id %>">파일</a>
-            </div>
-          <% } %>
-        <% }) %>
-      </section>
-    <% }) %>
-    <a href="/projects/new" class="panel-add">
-      <i class="fa-regular fa-folder-open"></i>
-      <span>새 프로젝트 만들기</span>
-    </a>
-  </aside>
+  <%- include("../partials/projectPanel") %>
 
-  <!-- 오른쪽: 메인 -->
   <div class="main-col">
-    <%- include("../partials/topbar") %>
-
     <% if (!project) { %>
+      <%- include("../partials/topbar") %>
       <section class="card empty-state">
         <h2>아직 프로젝트가 없습니다</h2>
         <p class="muted">첫 프로젝트를 만들고 코드, 메모, 작업을 한곳에서 관리해 보세요.</p>
@@ -44,150 +11,92 @@
       </section>
     <% } else { %>
 
-    <div class="widgets">
-      <!-- 작업 통계 -->
-      <section class="card stats">
-        <div class="stats-top">
-          <div>
-            <p class="label">전체 작업</p>
-            <p class="big"><%= stats.total %> <i class="fa-regular fa-clipboard small-icon"></i></p>
-            <p class="muted small">완료 <%= statusCounts[3].count %>개</p>
-          </div>
-          <!-- 상태별 작업 수 막대 -->
-          <div class="bars">
-            <% statusCounts.forEach(function (s) { %>
-              <div class="bar-row">
-                <span class="bar-label"><%= s.label %></span>
-                <span class="bar-track"><span class="bar-fill" style="width: <%= s.width %>%"></span></span>
-                <span class="bar-count"><%= s.count %></span>
-              </div>
-            <% }) %>
-          </div>
-        </div>
-        <div class="stats-bottom">
-          <div>
-            <p class="label">팀원</p>
-            <p class="big"><%= stats.members %> <i class="fa-solid fa-user-group small-icon"></i></p>
-          </div>
-          <div>
-            <p class="label">완료율</p>
-            <p class="big"><%= stats.percent %>% <i class="fa-solid fa-percent small-icon"></i></p>
-          </div>
-          <div>
-            <p class="label">7일 내 마감</p>
-            <p class="big"><%= stats.upcoming %> <i class="fa-regular fa-clock small-icon"></i></p>
-          </div>
-        </div>
-      </section>
+    <%- include("../partials/projectHeader") %>
 
-      <!-- 주간 캘린더 -->
-      <section class="card calendar">
-        <div class="calendar-head">
-          <h3><%= days[0].date.getFullYear() %>년 <strong><%= days[0].date.getMonth() + 1 %>월</strong></h3>
-          <div class="calendar-nav">
-            <a href="/projects/<%= project._id %>?week=<%= week - 1 %>" class="circle" title="이전 주"><i class="fa-solid fa-chevron-left"></i></a>
-            <a href="/projects/<%= project._id %>?week=<%= week + 1 %>" class="circle" title="다음 주"><i class="fa-solid fa-chevron-right"></i></a>
-          </div>
-        </div>
-        <div class="week">
-          <% days.forEach(function (d) { %>
-            <div class="day <%= d.isToday ? 'today' : '' %>">
-              <div class="day-head">
-                <span><%= d.label %></span>
-                <strong><%= d.date.getDate() %></strong>
-              </div>
-              <div class="day-body">
-                <% d.tasks.forEach(function (t) { %>
-                  <div class="event <%= t.status === 'done' ? 'done' : '' %>" title="<%= t.title %>"><%= t.title %></div>
-                <% }) %>
-              </div>
-            </div>
-          <% }) %>
-        </div>
-      </section>
+    <!-- 기능별 개수 (누르면 해당 탭으로) -->
+    <div class="count-cards">
+      <a href="/tasks?projectId=<%= project._id %>" class="card count-card">
+        <span class="count-label"><i class="fa-solid fa-list-check"></i> 작업</span>
+        <span class="count-num"><%= counts.done %><small>/<%= counts.tasks %></small></span>
+        <span class="progress"><span style="width: <%= counts.percent %>%"></span></span>
+        <span class="muted small">완료율 <%= counts.percent %>%</span>
+      </a>
+      <a href="/snippets?projectId=<%= project._id %>" class="card count-card">
+        <span class="count-label"><i class="fa-solid fa-code"></i> 코드</span>
+        <span class="count-num"><%= counts.snippets %></span>
+        <span class="muted small">저장된 코드 조각</span>
+      </a>
+      <a href="/notes?projectId=<%= project._id %>" class="card count-card">
+        <span class="count-label"><i class="fa-regular fa-note-sticky"></i> 메모</span>
+        <span class="count-num"><%= counts.notes %></span>
+        <span class="muted small">회의록, 개발 메모</span>
+      </a>
+      <a href="/links?projectId=<%= project._id %>" class="card count-card">
+        <span class="count-label"><i class="fa-solid fa-link"></i> 링크 · <i class="fa-regular fa-folder"></i> 파일</span>
+        <span class="count-num"><%= counts.links %><small> · <%= counts.files %></small></span>
+        <span class="muted small">참고 링크, 첨부 파일</span>
+      </a>
     </div>
 
-    <!-- 선택된 프로젝트 -->
-    <section class="card project-main">
-      <p class="crumb">
-        <i class="fa-regular fa-eye"></i> <%= isOwner ? "내 프로젝트" : "공유됨" %>
-        <span class="dot">•</span> 멤버 <%= members.length %>명
-      </p>
-      <div class="project-head">
-        <div>
-          <h2 class="project-name"><%= project.name %></h2>
-          <p class="project-meta">
-            <span class="muted">마지막 수정:</span> <%= project.updatedAt.toLocaleDateString("ko-KR") %>
-            <span class="sep"></span>
-            <span class="muted">상태 :</span> <span class="badge"><%= status %></span>
-          </p>
-          <% if (project.description) { %><p class="muted desc"><%= project.description %></p><% } %>
-        </div>
-        <div class="project-actions">
-          <div class="avatars">
-            <% members.slice(0, 4).forEach(function (m) { %>
-              <span class="avatar" title="<%= m.name %>"><%= m.name.charAt(0) %></span>
-            <% }) %>
-            <% if (members.length > 4) { %><span class="avatar more">+<%= members.length - 4 %></span><% } %>
+    <div class="overview">
+      <!-- 최근 활동 -->
+      <section class="card">
+        <h3 class="card-title">최근 활동</h3>
+        <% if (recent.length === 0) { %>
+          <div class="list-empty">
+            <i class="fa-regular fa-clock"></i>
+            <p>아직 등록된 코드, 메모, 링크, 파일이 없습니다.</p>
+            <p class="muted small">오른쪽 위 <strong>+ 추가</strong>로 첫 자료를 올려 보세요.</p>
           </div>
-          <a href="/projects/new" class="btn primary"><i class="fa-solid fa-plus"></i> 새 프로젝트</a>
-          <details class="menu">
-            <summary class="btn icon" title="더보기"><i class="fa-solid fa-ellipsis"></i></summary>
-            <div class="menu-list">
-              <a href="/projects/<%= project._id %>/edit"><i class="fa-regular fa-pen-to-square"></i> 수정</a>
-              <% if (isOwner) { %>
-                <form action="/projects/<%= project._id %>?_method=DELETE" method="POST" onsubmit="return confirm('정말 삭제할까요?')">
-                  <button type="submit" class="danger"><i class="fa-regular fa-trash-can"></i> 삭제</button>
-                </form>
-              <% } %>
-            </div>
-          </details>
-        </div>
-      </div>
-
-      <!-- 탭 -->
-      <nav class="tabs">
-        <a href="/projects/<%= project._id %>" class="active"><i class="fa-solid fa-list-check"></i> 작업</a>
-        <a href="/snippets?projectId=<%= project._id %>"><i class="fa-solid fa-code"></i> 코드</a>
-        <a href="/notes?projectId=<%= project._id %>"><i class="fa-regular fa-note-sticky"></i> 메모</a>
-        <a href="/links?projectId=<%= project._id %>"><i class="fa-solid fa-link"></i> 링크</a>
-        <a href="/files?projectId=<%= project._id %>"><i class="fa-regular fa-folder"></i> 파일</a>
-      </nav>
-
-      <!-- 작업 보드 -->
-      <div class="board">
-        <% columns.forEach(function (col) { %>
-          <% const colTasks = tasks.filter(function (t) { return t.status === col.key; }); %>
-          <section class="column">
-            <div class="column-head">
-              <span><span class="status-dot <%= col.key %>"></span><%= col.label %> <span class="muted"><%= colTasks.length %></span></span>
-              <a href="/tasks?projectId=<%= project._id %>" title="작업 추가"><i class="fa-solid fa-plus"></i></a>
-            </div>
-            <% if (colTasks.length === 0) { %>
-              <p class="column-empty">작업 없음</p>
-            <% } %>
-            <% colTasks.forEach(function (t) { %>
-              <% const assignee = members.find(function (m) { return String(m._id) === String(t.assignee); }); %>
-              <article class="task-card">
-                <div class="task-tags">
-                  <span class="tag dark"><%= col.label %></span>
-                  <% if (t.dueDate) { %><span class="tag"><%= (t.dueDate.getMonth() + 1) + "/" + t.dueDate.getDate() %></span><% } %>
-                </div>
-                <p class="task-title"><%= t.title %></p>
-                <div class="task-foot">
-                  <% if (assignee) { %>
-                    <span class="avatar sm" title="<%= assignee.name %>"><%= assignee.name.charAt(0) %></span>
-                    <span class="muted small"><%= assignee.name %></span>
-                  <% } else { %>
-                    <span class="muted small">담당자 없음</span>
-                  <% } %>
-                </div>
-              </article>
+        <% } else { %>
+          <ul class="activity">
+            <% recent.forEach(function (r) { %>
+              <li>
+                <a href="<%= r.href %>">
+                  <span class="activity-icon"><i class="<%= r.icon %>"></i></span>
+                  <span class="activity-title"><%= r.title %></span>
+                  <span class="muted small"><%= r.type %> · <%= r.time %></span>
+                </a>
+              </li>
             <% }) %>
-          </section>
-        <% }) %>
+          </ul>
+        <% } %>
+      </section>
+
+      <div class="side-stack">
+        <!-- 다가오는 마감 -->
+        <section class="card">
+          <h3 class="card-title">다가오는 마감 <span class="muted small">7일 이내</span></h3>
+          <% if (upcoming.length === 0) { %>
+            <p class="muted small">7일 안에 마감되는 작업이 없습니다.</p>
+          <% } else { %>
+            <ul class="deadlines">
+              <% upcoming.forEach(function (u) { %>
+                <li class="<%= u.overdue ? 'overdue' : '' %>">
+                  <span class="due"><%= u.due %></span>
+                  <span class="deadline-title"><%= u.title %></span>
+                  <span class="muted small"><%= u.overdue ? "지남" : u.assignee %></span>
+                </li>
+              <% }) %>
+            </ul>
+          <% } %>
+        </section>
+
+        <!-- 내 할 일 -->
+        <section class="card">
+          <h3 class="card-title">내 할 일</h3>
+          <% if (myTasks.length === 0) { %>
+            <p class="muted small">나에게 배정된 작업이 없습니다.</p>
+          <% } else { %>
+            <ul class="my-tasks">
+              <% myTasks.forEach(function (t) { %>
+                <li><i class="fa-regular fa-square"></i> <%= t.title %></li>
+              <% }) %>
+            </ul>
+          <% } %>
+        </section>
       </div>
-    </section>
+    </div>
     <% } %>
   </div>
 </div>
