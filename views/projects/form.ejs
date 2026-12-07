@@ -1,4 +1,5 @@
-<%- include("../partials/header") %>
+<div class="page">
+<%- include("../partials/topbar") %>
 <div class="card narrow">
   <h1><%= project ? "프로젝트 수정" : "새 프로젝트" %></h1>
   <form action="/projects<%= project ? `/${project._id}?_method=PUT` : "" %>" method="POST">
@@ -10,4 +11,4 @@
     </div>
   </form>
 </div>
-<%- include("../partials/footer") %>
+</div>

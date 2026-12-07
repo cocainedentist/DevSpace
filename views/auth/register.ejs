@@ -1,6 +1,6 @@
-<%- include("../partials/header", { hideNav: true }) %>
 <div class="card auth-card">
-  <h1 class="brand"><img src="/images/logo.png" alt="DevSpace"></h1>
+  <a href="/" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
+  <h1 class="brand"><img src="/images/logo.svg" alt="DevSpace"></h1>
   <h2>회원가입</h2>
   <% if (error) { %><p class="error"><%= error %></p><% } %>
   <form action="/register" method="POST">
@@ -12,4 +12,3 @@
   </form>
   <p class="muted center">이미 계정이 있나요? <a href="/login">로그인</a></p>
 </div>
-<%- include("../partials/footer") %>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= locals.title %> · DevSpace</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 왼쪽 아이콘 메뉴 바 -->
+    <aside class="rail">
+      <a href="/projects" class="rail-logo" title="DevSpace"><img src="/images/logo-mark.svg" alt="DevSpace"></a>
+      <nav class="rail-nav">
+        <a href="/projects" title="프로젝트"><i class="fa-solid fa-house"></i></a>
+        <a href="/tasks" title="작업"><i class="fa-solid fa-list-check"></i></a>
+        <a href="/snippets" title="코드"><i class="fa-solid fa-code"></i></a>
+        <a href="/notes" title="메모"><i class="fa-regular fa-note-sticky"></i></a>
+        <a href="/links" title="링크"><i class="fa-solid fa-link"></i></a>
+        <a href="/files" title="파일"><i class="fa-regular fa-folder"></i></a>
+      </nav>
+      <a href="/logout" class="rail-logout" title="로그아웃"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+    </aside>
+
+    <!-- 페이지마다 달라지는 본문 -->
+    <div class="workspace">
+      <%- body %>
+    </div>
+  </div>
+
+  <script>
+    // 현재 주소와 같은 메뉴에 active 표시
+    document.querySelectorAll(".rail-nav a").forEach(function (a) {
+      if (location.pathname.startsWith(a.getAttribute("href"))) a.classList.add("active");
+    });
+  </script>
+</body>
+</html>
