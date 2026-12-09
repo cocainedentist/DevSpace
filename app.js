@@ -11,13 +11,13 @@ const port = process.env.PORT || 3000;
 
 dbConnect();
 
-// 뷰 엔진 + 레이아웃 (기본 레이아웃: views/layouts/mainLayout.ejs)
+// 뷰 엔진 및 레이아웃 (기본 레이아웃: views/layouts/mainLayout.ejs)
 app.use(expressLayouts);
 app.set("layout", "layouts/mainLayout");
 app.set("view engine", "ejs");
 app.set("views", "./views");
 
-// 정적 파일 폴더(public) 등록
+// 정적 파일 폴더 등록
 app.use(express.static("./public"));
 
 // 바디파서, method-override(PUT, DELETE), 쿠키 파서
@@ -43,7 +43,7 @@ app.use("/ai", checkLogin, require("./routes/aiRoutes"));
 app.use((req, res) => {
   res
     .status(404)
-    .render("error", { title: "404", message: "페이지를 찾을 수 없습니다." });
+    .render("error", { title: "404", message: "Page Not Found" });
 });
 
 // 에러 처리 미들웨어
