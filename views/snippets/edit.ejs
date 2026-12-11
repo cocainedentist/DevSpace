@@ -1,0 +1,34 @@
+<!-- 코드 추가 / 수정 창 -->
+<div class="card auth-card wide">
+  <a href="<%= closeHref %>" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
+  <h2><%= title %></h2>
+  <p class="muted small">확장자는 고른 언어에 맞게 자동으로 붙어요.</p>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+
+  <form action="<%= snippet._id ? `/snippets/${snippet._id}?_method=PUT` : '/snippets' %>" method="POST">
+    <input type="hidden" name="projectId" value="<%= snippet.projectId %>">
+    <label>파일 이름<input type="text" name="title" value="<%= snippet.title %>" placeholder="예) test" required></label>
+
+    <p class="field-label">언어</p>
+    <div class="segmented">
+      <% languages.forEach((l) => { %>
+        <label>
+          <input type="radio" name="language" value="<%= l.key %>" <%= snippet.language === l.key ? "checked" : "" %>>
+          <span><%= l.label %></span>
+        </label>
+      <% }) %>
+    </div>
+
+    <label>코드<textarea name="code" rows="14" class="code-input" required><%= snippet.code %></textarea></label>
+
+    <button type="submit" class="primary full">저장</button>
+  </form>
+
+  <% if (snippet._id) { %>
+    <!-- 다운로드 / 삭제 -->
+    <a href="/snippets/<%= snippet._id %>/download" class="btn full code-download-btn"><i class="fa-solid fa-download"></i> 다운로드</a>
+    <form action="/snippets/<%= snippet._id %>?_method=DELETE" method="POST">
+      <button type="submit" class="danger full">삭제</button>
+    </form>
+  <% } %>
+</div>

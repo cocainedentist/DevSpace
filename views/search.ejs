@@ -1,0 +1,41 @@
+<div class="page">
+<%- include("partials/topbar") %>
+
+<!-- 검색 결과 -->
+<div class="card">
+  <h1>"<%= keyword %>" 검색 결과</h1>
+
+  <%
+    const total = results.projects.length + results.tasks.length + results.snippets.length +
+      results.notes.length + results.links.length + results.files.length;
+    const groups = [
+      { label: "프로젝트", icon: "fa-folder-open", items: results.projects.map((p) => ({ name: p.name, href: `/projects/${p._id}`, project: "" })) },
+      { label: "작업", icon: "fa-list-check", items: results.tasks.map((t) => ({ name: t.title, href: `/tasks/${t._id}`, project: projectNames[t.projectId] })) },
+      { label: "코드", icon: "fa-code", items: results.snippets.map((s) => ({ name: s.title, href: `/snippets/${s._id}`, project: projectNames[s.projectId] })) },
+      { label: "메모", icon: "fa-note-sticky", items: results.notes.map((n) => ({ name: n.title, href: `/notes/${n._id}`, project: projectNames[n.projectId] })) },
+      { label: "링크", icon: "fa-link", items: results.links.map((l) => ({ name: l.title, href: l.url, project: projectNames[l.projectId] })) },
+      { label: "파일", icon: "fa-folder", items: results.files.map((f) => ({ name: f.fileName, href: `/files/${f._id}`, project: projectNames[f.projectId] })) },
+    ];
+  %>
+
+  <% if (total === 0) { %>
+    <p class="muted">검색 결과가 없습니다.</p>
+  <% } %>
+
+  <% groups.forEach((g) => { %>
+    <% if (g.items.length > 0) { %>
+      <section class="search-group">
+        <p class="search-group-title"><i class="fa-solid <%= g.icon %>"></i> <%= g.label %> <span class="muted"><%= g.items.length %></span></p>
+        <ul class="search-list">
+          <% g.items.forEach((item) => { %>
+            <li>
+              <a href="<%= item.href %>"><%= item.name %></a>
+              <% if (item.project) { %><span class="muted small"><%= item.project %></span><% } %>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+    <% } %>
+  <% }) %>
+</div>
+</div>
