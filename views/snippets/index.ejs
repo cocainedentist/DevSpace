@@ -1,0 +1,36 @@
+<div class="dashboard">
+  <%- include("../partials/projectPanel") %>
+
+  <div class="main-col">
+    <%- include("../partials/projectHeader") %>
+
+    <!-- 코드 목록 -->
+    <section class="card">
+      <div class="code-head">
+        <h3>코드 <span class="muted"><%= snippets.length %></span></h3>
+        <a href="/snippets/new/<%= project._id %>" class="btn primary"><i class="fa-solid fa-plus"></i> 새 코드</a>
+      </div>
+
+      <% if (snippets.length === 0) { %>
+        <p class="muted small">아직 저장된 코드가 없습니다.</p>
+      <% } %>
+
+      <div class="code-grid">
+        <% snippets.forEach((s) => { %>
+          <div class="code-card">
+            <div class="code-card-head">
+              <a href="/snippets/<%= s._id %>" class="code-title"><%= fileNameOf(s) %></a>
+              <span class="code-lang"><%= languageLabel(s.language) %></span>
+            </div>
+            <!-- 앞 6줄 미리보기 -->
+            <pre class="code-preview"><code><%= s.code.split("\n").slice(0, 6).join("\n") %></code></pre>
+            <div class="code-card-foot">
+              <span class="muted small"><%= formatDate(s.updatedAt) %></span>
+              <a href="/snippets/<%= s._id %>/download" class="code-download"><i class="fa-solid fa-download"></i> 다운로드</a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  </div>
+</div>
