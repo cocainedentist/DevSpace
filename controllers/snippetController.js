@@ -1,12 +1,14 @@
+/*
+  코드 관리
+*/
+
 const asyncHandler = require("express-async-handler");
 const Snippet = require("../models/Snippet");
 const Project = require("../models/Project");
 const { loadProjectPage, formatDate } = require("./projectController");
 const hoverLayout = "layouts/hoverLayout";
 
-// 담당: 이동현
-
-// 언어 목록 (다운로드 확장자)
+// 언어 목록 및 확장자
 const languages = [
   { key: "javascript", label: "JavaScript", ext: ".js" },
   { key: "html", label: "HTML", ext: ".html" },
@@ -20,19 +22,22 @@ const languageLabel = (key) => {
   return found.length > 0 ? found[0].label : "기타";
 };
 
-// 다운로드 파일 이름 (언어에 맞는 확장자로)
+// 다운로드 파일 이름
 const fileNameOf = (snippet) => {
   const found = languages.filter((l) => l.key === snippet.language);
   const lang = found.length > 0 ? found[0] : languages[3];
   let name = snippet.title;
 
-  // 기타는 적은 이름 그대로 (확장자 없으면 .txt)
+  // 기타는 적은 이름 그대로 - 확장자 없으면 .txt 추가
   if (lang.key === "etc") return name.includes(".") ? name : name + ".txt";
 
   // 이미 붙은 확장자는 떼고 언어 확장자 붙이기
   const parts = name.split(".");
   const known = languages.map((l) => l.ext.slice(1));
-  if (parts.length > 1 && known.includes(parts[parts.length - 1].toLowerCase())) {
+  if (
+    parts.length > 1 &&
+    known.includes(parts[parts.length - 1].toLowerCase())
+  ) {
     parts.pop();
     name = parts.join(".");
   }
@@ -43,14 +48,23 @@ const fileNameOf = (snippet) => {
 const findMySnippet = async (req) => {
   const snippet = await Snippet.findById(req.params.snippetId);
   if (!snippet) return null;
-  const project = await Project.findOne({ _id: snippet.projectId, members: req.userId });
+  const project = await Project.findOne({
+    _id: snippet.projectId,
+    members: req.userId,
+  });
   if (!project) return null;
   return snippet;
 };
 
-// 404 화면
+// error - 404
 const notFound = (req, res) => {
-  res.status(404).render("error", { title: "404", message: "코드를 찾을 수 없습니다.", userName: req.userName });
+  res
+    .status(404)
+    .render("error", {
+      title: "404",
+      message: "코드를 찾을 수 없습니다.",
+      userName: req.userName,
+    });
 };
 
 // 추가 / 수정 창 그리기
@@ -70,11 +84,20 @@ const renderForm = (res, snippet, error, status) => {
 const getAllSnippets = asyncHandler(async (req, res) => {
   const page = await loadProjectPage(req, req.params.projectId);
   if (page.notFound) {
-    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다.", userName: req.userName });
+    // error - 404
+    return res
+      .status(404)
+      .render("error", {
+        title: "404",
+        message: "프로젝트를 찾을 수 없습니다.",
+        userName: req.userName,
+      });
   }
   if (!page.project) return res.redirect("/projects");
 
-  const snippets = await Snippet.find({ projectId: String(page.project._id) }).sort({ updatedAt: "desc" });
+  const snippets = await Snippet.find({
+    projectId: String(page.project._id),
+  }).sort({ updatedAt: "desc" });
 
   res.render("snippets/index", {
     title: `코드 · ${page.project.name}`,
@@ -101,26 +124,52 @@ const getAllSnippets = asyncHandler(async (req, res) => {
 // @desc  새 코드 창
 // @route GET /snippets/new/:projectId
 const newSnippetForm = asyncHandler(async (req, res) => {
-  const project = await Project.findOne({ _id: req.params.projectId, members: req.userId });
+  const project = await Project.findOne({
+    _id: req.params.projectId,
+    members: req.userId,
+  });
   if (!project) return notFound(req, res);
-  renderForm(res, { projectId: req.params.projectId, title: "", code: "", language: "javascript" }, null);
+  renderForm(
+    res,
+    {
+      projectId: req.params.projectId,
+      title: "",
+      code: "",
+      language: "javascript",
+    },
+    null,
+  );
 });
 
 // @desc  코드 추가
 // @route POST /snippets
 const createSnippet = asyncHandler(async (req, res) => {
   const { projectId, title, code, language } = req.body;
-  const project = await Project.findOne({ _id: projectId, members: req.userId });
+  const project = await Project.findOne({
+    _id: projectId,
+    members: req.userId,
+  });
   if (!project) return notFound(req, res);
 
   if (!title || !code) {
-    return renderForm(res, { projectId, title, code, language }, "파일 이름과 코드를 입력하세요.", 400);
+    return renderForm(
+      res,
+      { projectId, title, code, language },
+      "파일 이름과 코드를 입력하세요.",
+      400,
+    );
   }
-  await Snippet.create({ projectId, userId: req.userId, title, code, language });
+  await Snippet.create({
+    projectId,
+    userId: req.userId,
+    title,
+    code,
+    language,
+  });
   res.redirect(`/snippets/project/${projectId}`);
 });
 
-// @desc  코드 상세 (수정 창)
+// @desc  코드 상세 수정 창
 // @route GET /snippets/:snippetId
 const getSnippet = asyncHandler(async (req, res) => {
   const snippet = await findMySnippet(req);
@@ -136,7 +185,12 @@ const updateSnippet = asyncHandler(async (req, res) => {
 
   const { title, code, language } = req.body;
   if (!title || !code) {
-    return renderForm(res, { _id: snippet._id, projectId: snippet.projectId, title, code, language }, "파일 이름과 코드를 입력하세요.", 400);
+    return renderForm(
+      res,
+      { _id: snippet._id, projectId: snippet.projectId, title, code, language },
+      "파일 이름과 코드를 입력하세요.",
+      400,
+    );
   }
   snippet.title = title;
   snippet.code = code;
@@ -164,4 +218,12 @@ const deleteSnippet = asyncHandler(async (req, res) => {
   res.redirect(`/snippets/project/${snippet.projectId}`);
 });
 
-module.exports = { getAllSnippets, newSnippetForm, createSnippet, getSnippet, updateSnippet, downloadSnippet, deleteSnippet };
+module.exports = {
+  getAllSnippets,
+  newSnippetForm,
+  createSnippet,
+  getSnippet,
+  updateSnippet,
+  downloadSnippet,
+  deleteSnippet,
+};

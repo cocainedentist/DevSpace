@@ -1,3 +1,7 @@
+/*
+  검색 기능
+*/
+
 const asyncHandler = require("express-async-handler");
 const Project = require("../models/Project");
 const Task = require("../models/Task");
@@ -6,12 +10,11 @@ const Note = require("../models/Note");
 const Link = require("../models/Link");
 const File = require("../models/File");
 
-// 담당: 이동현
+// 글자에 검색어 포함?
+const hasKeyword = (text, keyword) =>
+  text.toLowerCase().includes(keyword.toLowerCase());
 
-// 글자에 검색어가 들어 있는지 (대소문자 무시)
-const hasKeyword = (text, keyword) => text.toLowerCase().includes(keyword.toLowerCase());
-
-// @desc  전체 검색 (내 프로젝트 안에서 제목 검색)
+// @desc  전체 제목 검색
 // @route GET /search?keyword=
 const search = asyncHandler(async (req, res) => {
   const keyword = (req.query.keyword || "").trim();
@@ -45,7 +48,7 @@ const search = asyncHandler(async (req, res) => {
     files: files.filter((f) => hasKeyword(f.fileName, keyword)),
   };
 
-  // 프로젝트 id → 이름
+  // 프로젝트 id -> 이름
   const projectNames = {};
   projects.forEach((p) => (projectNames[String(p._id)] = p.name));
 

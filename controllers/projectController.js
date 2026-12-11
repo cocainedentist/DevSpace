@@ -1,3 +1,7 @@
+/*
+  프로젝트 관리
+*/
+
 const asyncHandler = require("express-async-handler");
 const Project = require("../models/Project");
 const Task = require("../models/Task");
@@ -8,12 +12,13 @@ const Link = require("../models/Link");
 const File = require("../models/File");
 const hoverLayout = "layouts/hoverLayout";
 
-const DAY = 24 * 60 * 60 * 1000; // 하루 (밀리초)
+// 하루 (ms)
+const DAY = 24 * 60 * 60 * 1000;
 
-// 두 자리로 맞추기
+// 숫자 두 자리로 맞추기
 const twoDigits = (n) => (n < 10 ? "0" + n : String(n));
 
-// 날짜를 yyyy.mm.dd 로 변환
+// 날짜 형식 yyyy.mm.dd으로 변환
 const formatDate = (date) => {
   const parts = date.toLocaleDateString("ko-KR").split(". ");
   const month = Number(parts[1]);
@@ -275,8 +280,10 @@ const createProject = asyncHandler(async (req, res) => {
   const due = formatDueDate(dueDate);
 
   let error = null;
+  // error
   if (!name) error = "프로젝트 이름을 입력하세요.";
-  else if (due === null) error = "존재하지 않는 날짜입니다. 기한을 다시 확인하세요.";
+  else if (due === null)
+    error = "존재하지 않는 날짜입니다. 기한을 다시 확인하세요.";
   if (error) {
     return res.status(400).render("projects/form", {
       title: "새 프로젝트",
@@ -311,6 +318,7 @@ const editProjectForm = asyncHandler(async (req, res) => {
     members: req.userId,
   });
   if (!project) {
+    // error
     return res.status(404).render("error", {
       title: "404",
       message: "프로젝트를 찾을 수 없습니다.",
@@ -332,7 +340,7 @@ const updateProject = asyncHandler(async (req, res) => {
   const { name, description, dueDate } = req.body;
   const due = formatDueDate(dueDate);
   if (due === null) {
-    // 입력했던 값을 그대로 다시 보여준다
+    // error
     return res.status(400).render("projects/edit", {
       title: "프로젝트 수정",
       project: { _id: req.params.projectId, name, description, dueDate },
@@ -351,7 +359,6 @@ const updateProject = asyncHandler(async (req, res) => {
 // @desc  프로젝트 삭제
 // @route DELETE /projects/:projectId
 const deleteProject = asyncHandler(async (req, res) => {
-  // TODO: 하위 데이터 함께 삭제
   await Project.deleteOne({ _id: req.params.projectId, userId: req.userId });
   res.redirect("/projects");
 });
@@ -365,6 +372,7 @@ const addMember = asyncHandler(async (req, res) => {
     members: req.userId,
   });
   if (!project) {
+    // error - no project
     return res.status(404).render("error", {
       title: "404",
       message: "프로젝트를 찾을 수 없습니다.",
@@ -374,6 +382,7 @@ const addMember = asyncHandler(async (req, res) => {
   const email = req.body.email.toLowerCase();
   const user = await User.findOne({ email });
   if (!user) {
+    // error - no user
     return renderDashboard(
       req,
       res,
@@ -382,6 +391,7 @@ const addMember = asyncHandler(async (req, res) => {
     );
   }
   if (project.members.includes(String(user._id))) {
+    // error - already member
     return renderDashboard(
       req,
       res,

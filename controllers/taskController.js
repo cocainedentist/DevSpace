@@ -1,11 +1,17 @@
+/*
+  작업 관리
+*/
+
 const asyncHandler = require("express-async-handler");
 const Task = require("../models/Task");
 const Project = require("../models/Project");
 const User = require("../models/User");
-const { loadProjectPage, formatDate, formatDueDate } = require("./projectController");
+const {
+  loadProjectPage,
+  formatDate,
+  formatDueDate,
+} = require("./projectController");
 const hoverLayout = "layouts/hoverLayout";
-
-// 담당: 최서진
 
 // 작업 상태
 const statuses = [
@@ -15,14 +21,17 @@ const statuses = [
   { key: "done", label: "Done" },
 ];
 
-// 우선순위 표시
+// 우선순위
 const priorityMarks = { "": "", low: "!", medium: "!!", high: "!!!" };
 
 // 내가 멤버인 프로젝트의 작업 찾기
 const findMyTask = async (req) => {
   const task = await Task.findById(req.params.taskId);
   if (!task) return null;
-  const project = await Project.findOne({ _id: task.projectId, members: req.userId });
+  const project = await Project.findOne({
+    _id: task.projectId,
+    members: req.userId,
+  });
   if (!project) return null;
   return { task, project };
 };
@@ -37,9 +46,13 @@ const loadMembers = async (project) => {
   return members;
 };
 
-// 404 화면
+// 404
 const notFound = (req, res) => {
-  res.status(404).render("error", { title: "404", message: "작업을 찾을 수 없습니다.", userName: req.userName });
+  res.status(404).render("error", {
+    title: "404",
+    message: "작업을 찾을 수 없습니다.",
+    userName: req.userName,
+  });
 };
 
 // @desc  작업 목록
@@ -47,11 +60,18 @@ const notFound = (req, res) => {
 const getAllTasks = asyncHandler(async (req, res) => {
   const page = await loadProjectPage(req, req.params.projectId);
   if (page.notFound) {
-    return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다.", userName: req.userName });
+    // error - 404
+    return res.status(404).render("error", {
+      title: "404",
+      message: "프로젝트를 찾을 수 없습니다.",
+      userName: req.userName,
+    });
   }
   if (!page.project) return res.redirect("/projects");
 
-  const tasks = await Task.find({ projectId: String(page.project._id) }).sort({ createdAt: "asc" });
+  const tasks = await Task.find({ projectId: String(page.project._id) }).sort({
+    createdAt: "asc",
+  });
 
   res.render("tasks/index", {
     title: `작업 · ${page.project.name}`,
@@ -79,11 +99,19 @@ const getAllTasks = asyncHandler(async (req, res) => {
 // @route POST /tasks
 const createTask = asyncHandler(async (req, res) => {
   const { projectId, title, status } = req.body;
-  const project = await Project.findOne({ _id: projectId, members: req.userId });
+  const project = await Project.findOne({
+    _id: projectId,
+    members: req.userId,
+  });
   if (!project) return notFound(req, res);
 
   if (title) {
-    await Task.create({ projectId, userId: req.userId, title, status: status || "todo" });
+    await Task.create({
+      projectId,
+      userId: req.userId,
+      title,
+      status: status || "todo",
+    });
   }
   res.redirect(`/tasks/project/${projectId}`);
 });
@@ -116,11 +144,21 @@ const updateTask = asyncHandler(async (req, res) => {
 
   let error = null;
   if (!title) error = "제목을 입력하세요.";
-  else if (due === null) error = "존재하지 않는 날짜입니다. 날짜를 다시 확인하세요.";
+  else if (due === null)
+    error = "존재하지 않는 날짜입니다. 날짜를 다시 확인하세요.";
   if (error) {
     return res.status(400).render("tasks/edit", {
       title: "세부사항",
-      task: { _id: task._id, projectId: task.projectId, title, content, dueDate, priority, status, assignee },
+      task: {
+        _id: task._id,
+        projectId: task.projectId,
+        title,
+        content,
+        dueDate,
+        priority,
+        status,
+        assignee,
+      },
       members: await loadMembers(found.project),
       statuses,
       error,
@@ -139,7 +177,7 @@ const updateTask = asyncHandler(async (req, res) => {
   res.redirect(`/tasks/project/${task.projectId}`);
 });
 
-// @desc  다음 상태로 이동 (Done이면 Need Review로)
+// @desc  다음 상태로 이동
 // @route PUT /tasks/:taskId/move
 const moveTask = asyncHandler(async (req, res) => {
   const found = await findMyTask(req);
@@ -162,4 +200,11 @@ const deleteTask = asyncHandler(async (req, res) => {
   res.redirect(`/tasks/project/${found.task.projectId}`);
 });
 
-module.exports = { getAllTasks, createTask, getTask, updateTask, moveTask, deleteTask };
+module.exports = {
+  getAllTasks,
+  createTask,
+  getTask,
+  updateTask,
+  moveTask,
+  deleteTask,
+};
