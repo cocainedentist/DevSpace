@@ -397,6 +397,7 @@ const addMember = asyncHandler(async (req, res) => {
 module.exports = {
   loadProjectPage,
   formatDate,
+  formatDueDate,
   addMember,
   getAllProjects,
   addProjectForm,
