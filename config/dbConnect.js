@@ -1,3 +1,7 @@
+/*
+  DB 연결 설정
+*/
+
 const mongoose = require("mongoose");
 // const dns = require("node:dns");
 // DNS 문제 시 주석 해제
