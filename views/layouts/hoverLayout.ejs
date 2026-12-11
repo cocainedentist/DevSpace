@@ -12,7 +12,7 @@
     <!-- 첫 화면 전용 -->
     <%- body %>
   <% } else { %>
-    <!-- closeHref = 바깥 부분을 누르면 이동할 페이지  -->
+    <!-- 바깥을 누르면 closeHref 로 이동 -->
     <div class="modal">
       <a href="<%= locals.closeHref || '/' %>" class="modal-dim" title="닫기"></a>
       <%- body %>

@@ -23,7 +23,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .workspace { flex: 1; min-width: 0; }
 .page { display: flex; flex-direction: column; gap: 16px; }
 
-/* 왼쪽 아이콘 메뉴 바 */
+/* 메뉴 바 */
 .rail {
   width: 76px; flex-shrink: 0; background: #111; border-radius: 24px;
   display: flex; flex-direction: column; align-items: center; padding: 16px 0;
@@ -41,7 +41,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
 .card.narrow { max-width: 560px; }
 
-/* 상단 바: 검색 + 내 이름 */
+/* 상단 바 */
 .topbar { padding: 14px 18px; }
 .top-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .search { position: relative; width: 420px; }
@@ -66,7 +66,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .panel-item {
   display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px;
   text-decoration: none; color: #52525b; font-size: 15px;
-  width: 100%; border: 0; background: none; font-weight: 400; text-align: left; /* 버튼 기본 모양 없애기 */
+  width: 100%; border: 0; background: none; font-weight: 400; text-align: left;
 }
 .panel-item span { flex: 1; overflow: hidden; }
 .panel-item i { color: var(--muted); font-size: 14px; }
@@ -77,12 +77,12 @@ h1, h2, h3, h4, p { margin: 0; }
   margin-top: 4px; border: 1.5px dashed #d4d4d8; border-radius: 14px; padding: 22px 12px;
   display: flex; flex-direction: column; align-items: center; gap: 10px;
   text-decoration: none; color: var(--muted); font-size: 14px;
-  width: 100%; background: none; font-weight: 400; /* 버튼 기본 모양 없애기 */
+  width: 100%; background: none; font-weight: 400;
 }
 .panel-add i { font-size: 26px; }
 .panel-add:hover { border-color: var(--primary); color: var(--text); }
 
-/* 프로젝트 헤더 (검색 + 이름·상태·버튼 + 탭) */
+/* 프로젝트 헤더 */
 .proj-header { padding-bottom: 0; }
 .proj-top { margin: -6px -6px 20px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
 .notice { background: var(--soft); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 16px; }
@@ -98,7 +98,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .progress { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; }
 .progress span { display: block; height: 100%; background: var(--primary); border-radius: 999px; }
 
-/* 최근 활동(왼쪽, 넓게) + 마감/내 할 일(오른쪽) */
+/* 최근 활동, 마감, 내 할 일 */
 .overview { display: flex; gap: 16px; align-items: flex-start; }
 .recent-card { flex: 2; min-width: 0; }
 .side-stack { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -127,7 +127,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .project-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 0 0 20px; }
 .project-title { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .project-name { font-size: 38px; font-weight: 600; letter-spacing: -0.02em; }
-/* 프로젝트 이름 옆 i 아이콘: 마우스를 올리면 날짜 정보 박스가 보임 */
+/* 날짜 정보 아이콘 */
 .info { position: relative; color: #a1a1aa; font-size: 16px; cursor: default; }
 .info:hover { color: var(--text); }
 .info-box {
@@ -151,7 +151,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .avatar.more { background: #e4e4e7; font-size: 12px; }
 .avatar.sm { width: 26px; height: 26px; font-size: 12px; margin-right: 0; }
 
-/* 메뉴: 마우스를 올리면(:hover) 목록이 보임 */
+/* 드롭다운 메뉴 */
 .menu { position: relative; padding-bottom: 6px; margin-bottom: -6px; }
 .menu-list {
   visibility: hidden; position: absolute; right: 0; top: 100%;
@@ -212,9 +212,9 @@ button, .btn {
 .actions form { margin: 0; }
 .page h1 { margin-bottom: 12px; }
 
-/* ===== 첫 화면 + 로그인·회원가입·내 정보 창 ===== */
+/* ===== 첫 화면, 창 ===== */
 .auth-body { background: #f1f1f2; }
-/* 첫 화면: 가운데 로고, 소개, 버튼 */
+/* 첫 화면 */
 .landing {
   min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 28px; padding: 24px 16px; text-align: center;
@@ -224,7 +224,7 @@ button, .btn {
 .landing-buttons { display: flex; gap: 12px; margin-top: 8px; }
 .landing-buttons .btn { padding: 14px 36px; font-size: 16px; border-radius: 999px; }
 
-/* 화면 전체를 덮는 어두운 막 + 가운데 떠 있는 카드 */
+/* 어두운 배경 + 가운데 창 */
 .modal {
   position: absolute; top: 0; left: 0; right: 0; min-height: 100vh; padding: 16px;
   display: flex; align-items: center; justify-content: center;
@@ -250,7 +250,7 @@ button, .btn {
 .profile-head h2 { margin: 0 0 2px; }
 .avatar.lg { width: 52px; height: 52px; font-size: 22px; margin-right: 0; flex-shrink: 0; }
 input.locked { background: var(--soft); color: var(--muted); cursor: not-allowed; }
-/* 입력칸 안쪽 오른쪽 아이콘 */
+/* 입력칸 아이콘 */
 .input-icon { position: relative; display: block; }
 .input-icon input { padding-right: 44px; }
 .input-icon i {

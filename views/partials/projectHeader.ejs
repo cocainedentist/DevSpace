@@ -1,4 +1,4 @@
-<!-- Project Header = 검색 / 이름, 상태, 멤버, 초대, 추가 / 탭 -->
+<!-- 프로젝트 헤더 -->
 <div class="card proj-header">
   <div class="proj-top">
     <%- include("searchBar") %>
@@ -9,7 +9,7 @@
       <p class="crumb"><i class="fa-regular fa-eye"></i> <%= isOwner ? "내 프로젝트" : "공유됨" %></p>
       <div class="project-title">
         <h2 class="project-name"><%= project.name %></h2>
-        <!-- i 아이콘에 마우스를 올리면 생성일, 마지막 수정이 보임 (CSS :hover) -->
+        <!-- 생성일, 마지막 수정 -->
         <div class="info">
           <i class="fa-solid fa-circle-info"></i>
           <div class="info-box">
@@ -29,7 +29,7 @@
     </div>
 
     <div class="project-actions">
-      <!-- 멤버 (최대 4명까지 표시) -->
+      <!-- 멤버 -->
       <div class="avatars">
         <% for (let i = 0; i < members.length && i < 4; i++) { %>
           <span class="avatar" title="<%= members[i].name %> (<%= members[i].email %>)"><%= members[i].name[0] %></span>
@@ -37,7 +37,7 @@
         <% if (members.length > 4) { %><span class="avatar more">+<%= members.length - 4 %></span><% } %>
       </div>
 
-      <!-- 메뉴: 마우스를 올리면 열림 (CSS :hover) -->
+      <!-- 메뉴 -->
       <div class="menu">
         <button type="button" class="btn" title="팀원 초대"><i class="fa-solid fa-user-plus"></i> 초대</button>
         <div class="menu-list invite">

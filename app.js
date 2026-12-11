@@ -11,7 +11,7 @@ const port = process.env.PORT || 3000;
 
 dbConnect();
 
-// 뷰 엔진 및 레이아웃 (기본 레이아웃: views/layouts/mainLayout.ejs)
+// 뷰 엔진, 레이아웃
 app.use(expressLayouts);
 app.set("layout", "layouts/mainLayout");
 app.set("view engine", "ejs");
@@ -20,16 +20,16 @@ app.set("views", "./views");
 // 정적 파일 폴더 등록
 app.use(express.static("./public"));
 
-// 바디파서, method-override(PUT, DELETE), 쿠키 파서
+// 바디파서, method-override, 쿠키 파서
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.use(cookieParser());
 
-// 로그인 없이 접근 가능: 로그인, 회원가입, 로그아웃
+// 로그인 없이 접근 가능
 app.use("/", require("./routes/authRoutes"));
 
-// 여기부터는 로그인 필요 (checkLogin 미들웨어)
+// 로그인 필요
 app.use("/projects", checkLogin, require("./routes/projectRoutes"));
 app.use("/snippets", checkLogin, require("./routes/snippetRoutes"));
 app.use("/notes", checkLogin, require("./routes/noteRoutes"));
@@ -46,7 +46,7 @@ app.use((req, res) => {
     .render("error", { title: "404", message: "Page Not Found" });
 });
 
-// 에러 처리 미들웨어
+// 에러 처리
 app.use((err, req, res, next) => {
   if (!err.status || err.status >= 500) console.error(err);
   res

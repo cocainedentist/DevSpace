@@ -3,9 +3,8 @@ const Task = require("../models/Task");
 const { loadProjectPage, formatDate } = require("./projectController");
 
 // 담당: 최서진
-// 목록(보드) 화면만 만들어진 상태입니다. 등록·수정·삭제는 projectController.js 를 참고해서 채워주세요.
 
-// 보드 컬럼 (Task 모델의 status 값과 같음)
+// 보드 컬럼
 const columns = [
   { key: "todo", label: "To do" },
   { key: "in-progress", label: "In Progress" },
@@ -13,15 +12,14 @@ const columns = [
   { key: "done", label: "Done" },
 ];
 
-// @desc  작업 보드 (프로젝트의 작업 탭)
-// @route GET /tasks                     → 가장 최근 프로젝트의 작업
-// @route GET /tasks/project/:projectId  → 선택한 프로젝트의 작업
+// @desc  작업 보드
+// @route GET /tasks/project/:projectId
 const getAllTasks = asyncHandler(async (req, res) => {
   const page = await loadProjectPage(req, req.params.projectId);
   if (page.notFound) {
     return res.status(404).render("error", { title: "404", message: "프로젝트를 찾을 수 없습니다.", userName: req.userName });
   }
-  if (!page.project) return res.redirect("/projects"); // 프로젝트가 하나도 없으면 대시보드로
+  if (!page.project) return res.redirect("/projects");
 
   res.render("tasks/index", {
     title: `작업 · ${page.project.name}`,
@@ -39,7 +37,7 @@ const getAllTasks = asyncHandler(async (req, res) => {
     message: null,
     tasks: page.tasks,
     columns,
-    formatDate, // 화면에서 작업 마감일을 yyyy.mm.dd 로 표시할 때 사용
+    formatDate,
   });
 });
 

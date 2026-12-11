@@ -2,7 +2,6 @@ const asyncHandler = require("express-async-handler");
 const File = require("../models/File");
 
 // 담당: 최서진
-// 아래 함수들은 뼈대만 있는 상태입니다. projectController.js 를 참고해서 채워주세요.
 
 // @route GET /files/project/:projectId
 const getAllFiles = asyncHandler(async (req, res) => {
