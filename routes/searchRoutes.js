@@ -2,6 +2,6 @@ const express = require("express");
 const router = express.Router();
 const { search } = require("../controllers/searchController");
 
-router.post("/", search);
+router.get("/", search); // 전체 검색
 
 module.exports = router;

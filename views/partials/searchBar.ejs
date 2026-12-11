@@ -1,8 +1,8 @@
 <!-- 검색창 + 내 정보 -->
 <div class="top-row">
-  <form action="/search" method="POST" class="search">
+  <form action="/search" method="GET" class="search">
     <i class="fa-solid fa-magnifying-glass"></i>
-    <input type="text" name="keyword" placeholder="프로젝트 · 코드 · 메모 검색">
+    <input type="text" name="keyword" value="<%= locals.keyword || '' %>" placeholder="프로젝트 · 작업 · 코드 · 메모 검색">
   </form>
   <% if (locals.userName) { %>
     <a href="/profile" class="user-chip" title="내 정보">

@@ -89,8 +89,12 @@
             <p class="muted small">나에게 배정된 작업이 없습니다.</p>
           <% } else { %>
             <ul class="my-tasks">
+              <% const labels = { "todo": "To do", "in-progress": "In Progress", "review": "Need Review" }; %>
               <% myTasks.forEach((t) => { %>
-                <li><i class="fa-regular fa-square"></i> <%= t.title %></li>
+                <li>
+                  <i class="fa-regular fa-square"></i> <%= t.title %>
+                  <span class="task-label <%= t.status %>"><%= labels[t.status] %></span>
+                </li>
               <% }) %>
             </ul>
           <% } %>

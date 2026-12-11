@@ -7,8 +7,6 @@ const linkSchema = new mongoose.Schema(
     title: { type: String, required: true },
     url: { type: String, required: true },
     description: { type: String, default: "" },
-    category: { type: String, default: "" },
-    summary: { type: String, default: "" },
   },
   { timestamps: true }
 );

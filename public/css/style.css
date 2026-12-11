@@ -77,6 +77,10 @@ h1, h2, h3, h4, p { margin: 0; }
 .panel-summary p { display: flex; justify-content: space-between; }
 .panel-summary span { color: #52525b; font-weight: 400; }
 .panel-summary i { width: 18px; color: var(--muted); font-size: 13px; }
+.panel-members { list-style: none; margin: 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; } /* 인원 목록 */
+.panel-members li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.member-name { flex: 1; }
+.member-role { background: #e4e4e7; border-radius: 999px; padding: 2px 8px; font-size: 11px; }
 .panel-add {
   margin-top: 4px; border: 1.5px dashed #d4d4d8; border-radius: 14px; padding: 22px 12px;
   display: flex; flex-direction: column; align-items: center; gap: 10px;
@@ -125,6 +129,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .deadlines li.overdue .due { background: var(--danger); }
 .my-tasks li { padding: 10px 0; font-size: 14px; display: flex; gap: 10px; align-items: center; }
 .my-tasks i { color: var(--muted); }
+.task-label { margin-left: auto; border-radius: 999px; padding: 3px 10px; font-size: 12px; white-space: nowrap; background: #e4e4e7; color: var(--text); } /* 상태 레이블 */
 
 /* 선택된 프로젝트 */
 .crumb { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -336,3 +341,30 @@ input.locked { background: var(--soft); color: var(--muted); cursor: not-allowed
   color: #a1a1aa;
   opacity: 1;
 }
+
+/* ===== 검색 결과 ===== */
+.search-group { margin-top: 20px; }
+.search-group-title { display: flex; align-items: center; gap: 6px; font-weight: 600; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.search-list { list-style: none; margin: 0; padding: 0; }
+.search-list li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.search-list a { color: var(--text); }
+.search-list a:hover { text-decoration: underline; }
+
+/* ===== 코드 관리 ===== */
+.code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.code-head h3 { font-size: 26px; font-weight: 700; }
+.code-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.code-card { min-width: 0; background: var(--soft); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.code-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.code-title { font-weight: 600; color: var(--text); }
+.code-title:hover { text-decoration: underline; }
+.code-lang { background: #e4e4e7; border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.code-preview { margin: 0; background: #18181b; color: #f4f4f5; border-radius: 10px; padding: 12px 14px; font-size: 12px; line-height: 1.5; overflow: hidden; }
+.code-card-foot { display: flex; justify-content: space-between; align-items: center; }
+.code-download { font-size: 13px; color: var(--text); }
+.code-download:hover { text-decoration: underline; }
+
+/* 코드 입력 창 */
+.auth-card.wide { max-width: 720px; }
+.code-input { font-family: monospace; font-size: 13px; }
+.code-download-btn { display: block; text-align: center; margin-top: 10px; }
