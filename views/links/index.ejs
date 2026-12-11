@@ -1,0 +1,49 @@
+<div class="dashboard">
+  <%- include("../partials/projectPanel") %>
+  <div class="main-col">
+    <%- include("../partials/projectHeader") %>
+    <section class="card reminders">
+      <div class="rem-head"><h3>링크</h3></div>
+      <div class="rem-section">
+        <h4 class="rem-section-title"><i class="fa-solid fa-link" aria-hidden="true"></i> 링크 추가</h4>
+        <br>
+        <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+        <form class="link-form" action="/links" method="POST">
+          <input type="hidden" name="projectId" value="<%= project._id %>">
+          <label>제목 <input type="text" name="title" maxlength="100" value="<%= input.title || '' %>" required></label>
+          <label>링크 주소 <input class="link-url-input" type="url" name="url" maxlength="2048"
+             placeholder="https://" value="<%= input.url || '' %>" required></label>
+          <label>설명 <span class="muted small">(선택)</span>
+            <input type="text" name="description" maxlength="300" value="<%= input.description || '' %>">
+          </label>
+          <div class="actions"><button class="btn primary" type="submit">링크 저장</button></div>
+        </form>
+      </div>
+      <br>
+      <h4 class="card-title">저장한 링크</h4>
+      <% if (links.length === 0) { %>
+        <div class="list-empty"><i class="fa-solid fa-link" aria-hidden="true"></i><p>아직 저장한 링크가 없어요.</p></div>
+      <% } %>
+      <% for (const { link, domain } of links) { %>
+        <div class="rem-row">
+          <span class="activity-icon"><i class="fa-solid fa-link" aria-hidden="true"></i></span>
+          <div class="rem-body" style="overflow-wrap: anywhere">
+            <% if (domain) { %>
+              <a href="/links/<%= link._id %>" class="rem-title" target="_blank" rel="noopener noreferrer"><%= link.title %></a>
+              <p class="rem-meta"><%= domain %></p>
+            <% } else { %><p><%= link.title %></p><% } %>
+            <% if (link.description) { %><p class="rem-content"><%= link.description %></p><% } %>
+          </div>
+          <div class="actions">
+            <% if (domain) { %><a class="btn icon" href="/links/<%= link._id %>" target="_blank" rel="noopener noreferrer" title="새 탭에서 열기" aria-label="새 탭에서 열기"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><% } %>
+            <% if (link.userId === userId || isOwner) { %>
+              <form action="/links/<%= link._id %>?_method=DELETE" method="POST" onsubmit="return confirm('이 링크를 삭제할까요?');">
+                <button class="btn icon danger" type="submit" title="삭제" aria-label="삭제"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+    </section>
+  </div>
+</div>

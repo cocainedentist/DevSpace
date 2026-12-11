@@ -297,7 +297,18 @@ input.locked { background: var(--soft); color: var(--muted); cursor: not-allowed
   align-items: end; gap: 12px; padding-top: 14px;
 }
 .file-tab .file-upload label { margin: 0; min-width: 0; }
-.file-tab .file-upload input { height: 44px; background: var(--surface); }
+
+/* 높이는 파일 탭 입력칸에만 적용 */
+.file-tab .file-upload input {
+  height: 44px;
+}
+
+/* 배경색은 파일 탭 입력칸과 링크 주소 칸이 공유 */
+.file-tab .file-upload input,
+.link-form input {
+  background: var(--surface);
+}
+
 .file-tab input[type="file"] { padding: 6px; font-size: 13px; }
 .file-tab input[type="file"]::file-selector-button {
   padding: 6px 9px; margin-right: 8px; border: 0; border-radius: 7px;

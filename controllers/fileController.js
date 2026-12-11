@@ -61,7 +61,23 @@ const uploadFile = asyncHandler(async (req, res) => {
 
   const name = randomUUID();
   const diskPath = path.join(uploadDir, name);
-  const fileName = (req.file.originalname.split(/[\\/]/).pop() || "").replace(/[\x00-\x1f\x7f]/g, "").trim() || "download";
+  const originalName = req.file.originalname;
+  let decodedName = originalName;
+
+  // 한글 파일명이 UTF-8이 아닌 방식으로 읽혔을 때 복원한다.
+  if (/^[\u0000-\u00ff]+$/.test(originalName)) {
+    const utf8Name = Buffer.from(originalName, "latin1").toString("utf8");
+    if (!utf8Name.includes("\uFFFD")) {
+      decodedName = utf8Name;
+    }
+  }
+
+  const fileName = (decodedName.split(/[\\/]/).pop() || "")
+    .replace(/[\x00-\x1f\x7f]/g, "")
+    .trim() || "download";
+
+  console.log("파일명 확인:", { received: req.file.originalname, toSave: fileName });
+
   await fs.mkdir(uploadDir, { recursive: true });
   await fs.writeFile(diskPath, req.file.buffer, { flag: "wx" });
   try {
