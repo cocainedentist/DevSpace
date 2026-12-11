@@ -6,7 +6,7 @@
 
   <div class="project-head">
     <div>
-      <p class="crumb"><i class="fa-regular fa-eye"></i> <%= isOwner ? "내 프로젝트" : "공유됨" %></p>
+      <p class="crumb"><%= isOwner ? "내 프로젝트" : "공유됨" %></p>
       <div class="project-title">
         <h2 class="project-name"><%= project.name %></h2>
         <!-- 생성일, 마지막 수정 -->

@@ -1,13 +1,12 @@
 <!-- 작업 세부사항 창 -->
 <div class="card auth-card">
   <a href="<%= closeHref %>" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
-  <h2>세부사항</h2>
-  <p class="muted small">작업의 내용, 날짜, 상태, 담당자를 바꿀 수 있어요.</p>
+  <h2>작업 세부사항</h2>
   <% if (error) { %><p class="error"><%= error %></p><% } %>
 
   <form action="/tasks/<%= task._id %>?_method=PUT" method="POST">
     <label>제목<input type="text" name="title" value="<%= task.title %>" required></label>
-    <label>메모<textarea name="content" rows="3"><%= task.content %></textarea></label>
+    <label>메모<textarea name="content" rows="5"><%= task.content %></textarea></label>
     <label>날짜 <span class="muted small">(선택)</span>
       <input type="text" name="dueDate" value="<%= task.dueDate %>" placeholder="yyyy.mm.dd" pattern="^[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}$" title="yyyy.mm.dd 형식으로 입력하세요. 예) 2026.12.7 또는 2026.12.07">
     </label>
@@ -52,6 +51,6 @@
 
   <!-- 삭제 -->
   <form action="/tasks/<%= task._id %>?_method=DELETE" method="POST">
-    <button type="submit" class="danger full">작업 삭제</button>
+    <button type="submit" class="danger full">삭제</button>
   </form>
 </div>

@@ -68,8 +68,7 @@ const getAllTasks = asyncHandler(async (req, res) => {
     createdDate: page.createdDate,
     updatedDate: page.updatedDate,
     message: null,
-    todoTasks: tasks.filter((t) => t.status !== "done"),
-    doneTasks: tasks.filter((t) => t.status === "done"),
+    tasks,
     statuses,
     priorityMarks,
     today: formatDate(new Date()),
@@ -79,12 +78,12 @@ const getAllTasks = asyncHandler(async (req, res) => {
 // @desc  작업 추가
 // @route POST /tasks
 const createTask = asyncHandler(async (req, res) => {
-  const { projectId, title } = req.body;
+  const { projectId, title, status } = req.body;
   const project = await Project.findOne({ _id: projectId, members: req.userId });
   if (!project) return notFound(req, res);
 
   if (title) {
-    await Task.create({ projectId, userId: req.userId, title });
+    await Task.create({ projectId, userId: req.userId, title, status: status || "todo" });
   }
   res.redirect(`/tasks/project/${projectId}`);
 });
@@ -140,13 +139,16 @@ const updateTask = asyncHandler(async (req, res) => {
   res.redirect(`/tasks/project/${task.projectId}`);
 });
 
-// @desc  완료 / 미완료 전환
-// @route PUT /tasks/:taskId/done
-const toggleTask = asyncHandler(async (req, res) => {
+// @desc  다음 상태로 이동 (Done이면 Need Review로)
+// @route PUT /tasks/:taskId/move
+const moveTask = asyncHandler(async (req, res) => {
   const found = await findMyTask(req);
   if (!found) return notFound(req, res);
   const task = found.task;
-  task.status = task.status === "done" ? "todo" : "done";
+  const keys = statuses.map((s) => s.key);
+  const index = keys.indexOf(task.status);
+  if (task.status === "done") task.status = "review";
+  else task.status = keys[index + 1];
   await task.save();
   res.redirect(`/tasks/project/${task.projectId}`);
 });
@@ -160,4 +162,4 @@ const deleteTask = asyncHandler(async (req, res) => {
   res.redirect(`/tasks/project/${found.task.projectId}`);
 });
 
-module.exports = { getAllTasks, createTask, getTask, updateTask, toggleTask, deleteTask };
+module.exports = { getAllTasks, createTask, getTask, updateTask, moveTask, deleteTask };

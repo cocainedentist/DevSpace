@@ -186,6 +186,7 @@ h1, h2, h3, h4, p { margin: 0; }
 /* ===== 폼 ===== */
 form label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 16px; }
 input, textarea { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; font: inherit; border: 1px solid var(--border); border-radius: 12px; background: #fafafa; }
+textarea { resize: none; } /* 크기 조절 막기 */
 button, .btn {
   display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: inherit; font-weight: 600;
   border-radius: 12px; border: 1px solid var(--border); background: #fff; cursor: pointer; text-decoration: none;
@@ -256,30 +257,28 @@ input.locked { background: var(--soft); color: var(--muted); cursor: not-allowed
 .rem-title { font-size: 15px; }
 .rem-priority { color: #FF3B30; font-weight: 700; margin-right: 4px; }
 .rem-content { color: var(--muted); font-size: 13px; margin-top: 2px; }
-.rem-meta { display: flex; gap: 10px; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.rem-meta { display: flex; gap: 4px; color: var(--muted); font-size: 13px; margin-top: 2px; }
 .rem-meta .overdue { color: var(--danger); }
-.rem-status { color: var(--text); font-weight: 600; }
-
-/* 체크 버튼 */
-.rem-check {
-  width: 22px; height: 22px; padding: 0; margin-top: 1px; border-radius: 50%;
-  border: 1.5px solid #c7c7cd; background: #fff; display: flex; align-items: center; justify-content: center;
-}
-.rem-check:hover { border-color: #FF3B30; }
-.rem-check.checked { background: #FF3B30; border-color: #FF3B30; box-shadow: inset 0 0 0 3px #fff; }
-.rem-check.add { border-style: dashed; color: var(--muted); font-size: 10px; }
+.rem-sections { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 12px; }
+.rem-section { min-width: 0; background: var(--soft); border-radius: 16px; padding: 14px; }
+.rem-section-title { display: flex; align-items: center; font-size: 14px; font-weight: 600; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #d4d4d8; }
+.status-dot.in-progress { background: #a1a1aa; }
+.status-dot.review { background: #52525b; }
+.status-dot.done { background: #18181b; }
 
 /* 세부사항 버튼 */
 .rem-info { visibility: hidden; color: #FF3B30; font-size: 17px; margin-top: 1px; }
 .rem-row:hover .rem-info { visibility: visible; }
+.rem-move { padding: 2px 6px; border: 0; background: none; color: var(--muted); font-size: 15px; cursor: pointer; } /* 이동 화살표 */
+.rem-move:hover { color: var(--text); }
 
 /* 새 작업 입력 */
 .rem-add { align-items: center; }
-.rem-add input { margin: 0; padding: 0; border: 0; background: none; font-size: 15px; }
+.rem-add input { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; font-size: 15px; }
 .rem-add input:focus { outline: none; }
 
 /* 완료된 작업 */
-.rem-done-title { font-size: 14px; font-weight: 600; margin: 24px 0 4px; }
 .rem-row.done .rem-title { color: var(--muted); }
 
 /* 우선순위 선택 */
