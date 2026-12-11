@@ -6,7 +6,7 @@ const {
 } = require("../controllers/projectController");
 
 router.route("/").get(getAllProjects).post(createProject);
-router.get("/new", addProjectForm); // "/:projectId" 보다 먼저 와야 함
+router.get("/new", addProjectForm);
 router.route("/:projectId").get(getProject).put(updateProject).delete(deleteProject);
 router.get("/:projectId/edit", editProjectForm);
 router.post("/:projectId/members", addMember); // 팀원 초대

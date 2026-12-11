@@ -1,0 +1,56 @@
+<!-- 작업 세부사항 창 -->
+<div class="card auth-card">
+  <a href="<%= closeHref %>" class="modal-close" title="닫기"><i class="fa-solid fa-xmark"></i></a>
+  <h2>작업 세부사항</h2>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+
+  <form action="/tasks/<%= task._id %>?_method=PUT" method="POST">
+    <label>제목<input type="text" name="title" value="<%= task.title %>" required></label>
+    <label>메모<textarea name="content" rows="5"><%= task.content %></textarea></label>
+    <label>날짜 <span class="muted small">(선택)</span>
+      <input type="text" name="dueDate" value="<%= task.dueDate %>" placeholder="yyyy.mm.dd" pattern="^[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}$" title="yyyy.mm.dd 형식으로 입력하세요. 예) 2026.12.7 또는 2026.12.07">
+    </label>
+
+    <p class="field-label">상태</p>
+    <div class="segmented">
+      <% statuses.forEach((s) => { %>
+        <label>
+          <input type="radio" name="status" value="<%= s.key %>" <%= task.status === s.key ? "checked" : "" %>>
+          <span><%= s.label %></span>
+        </label>
+      <% }) %>
+    </div>
+
+    <p class="field-label">우선순위</p>
+    <div class="segmented">
+      <% const levels = [ { value: "", label: "없음" }, { value: "low", label: "낮음 !" }, { value: "medium", label: "보통 !!" }, { value: "high", label: "높음 !!!" } ]; %>
+      <% levels.forEach((lv) => { %>
+        <label>
+          <input type="radio" name="priority" value="<%= lv.value %>" <%= task.priority === lv.value ? "checked" : "" %>>
+          <span><%= lv.label %></span>
+        </label>
+      <% }) %>
+    </div>
+
+    <p class="field-label">담당자</p>
+    <div class="segmented">
+      <label>
+        <input type="radio" name="assignee" value="" <%= !task.assignee ? "checked" : "" %>>
+        <span>없음</span>
+      </label>
+      <% members.forEach((m) => { %>
+        <label>
+          <input type="radio" name="assignee" value="<%= m.id %>" <%= task.assignee === m.id ? "checked" : "" %>>
+          <span><%= m.name %></span>
+        </label>
+      <% }) %>
+    </div>
+
+    <button type="submit" class="primary full">저장</button>
+  </form>
+
+  <!-- 삭제 -->
+  <form action="/tasks/<%= task._id %>?_method=DELETE" method="POST">
+    <button type="submit" class="danger full">삭제</button>
+  </form>
+</div>

@@ -8,7 +8,7 @@ const noteSchema = new mongoose.Schema(
     content: { type: String, default: "" },
     category: { type: String, default: "" }, // AI 자동분류 결과
     summary: { type: String, default: "" }, // AI 요약 결과
-    priority: { type: String, default: "medium" }, // low / medium / high (중요도 배지)
+    priority: { type: String, default: "medium" }, // low / medium / high
     hashtags: [String], // 해시태그
   },
   { timestamps: true }

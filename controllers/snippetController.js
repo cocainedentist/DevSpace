@@ -2,7 +2,6 @@ const asyncHandler = require("express-async-handler");
 const Snippet = require("../models/Snippet");
 
 // 담당: 이동현
-// 아래 함수들은 뼈대만 있는 상태입니다. projectController.js 를 참고해서 채워주세요.
 
 // @route GET /snippets/project/:projectId
 const getAllSnippets = asyncHandler(async (req, res) => {

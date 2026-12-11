@@ -4,41 +4,52 @@
   <div class="main-col">
     <%- include("../partials/projectHeader") %>
 
-    <!-- 작업 보드 -->
-    <section class="card">
-      <div class="board">
-        <% columns.forEach((col) => { %>
-          <% const colTasks = tasks.filter((t) => t.status === col.key); %>
-          <section class="column">
-            <div class="column-head">
-              <span><span class="status-dot <%= col.key %>"></span><%= col.label %> <span class="muted"><%= colTasks.length %></span></span>
-              <%# TODO: 작업 등록 기능 만든 뒤 링크 연결 %>
-              <span class="muted" title="작업 추가 (준비 중)"><i class="fa-solid fa-plus"></i></span>
+    <!-- 작업 목록 -->
+    <section class="card reminders">
+      <div class="rem-head">
+        <h3>작업</h3>
+        <span class="rem-count"><%= tasks.filter((t) => t.status !== "done").length %></span>
+      </div>
+
+      <!-- 상태별 구역 -->
+      <div class="rem-sections">
+      <% statuses.forEach((s) => { %>
+        <% const list = tasks.filter((t) => t.status === s.key); %>
+        <div class="rem-section">
+          <p class="rem-section-title"><span class="status-dot <%= s.key %>"></span><%= s.label %> <span class="muted"><%= list.length %></span></p>
+
+          <% list.forEach((t) => { %>
+            <% const found = members.filter((m) => m.id === t.assignee); %>
+            <div class="rem-row <%= s.key === 'done' ? 'done' : '' %>">
+              <div class="rem-body">
+                <p class="rem-title">
+                  <% if (priorityMarks[t.priority] && s.key !== "done") { %><span class="rem-priority"><%= priorityMarks[t.priority] %></span><% } %>
+                  <%= t.title %>
+                </p>
+                <% if (t.content) { %><p class="rem-content"><%= t.content %></p><% } %>
+                <p class="rem-meta">
+                  <% if (t.dueDate) { %><span class="<%= s.key !== 'done' && t.dueDate < today ? 'overdue' : '' %>"><%= t.dueDate === today ? "오늘" : t.dueDate %></span><% } %>
+                  <% if (found.length > 0) { %><span><%= t.dueDate ? "· " : "" %><%= found[0].name %></span><% } %>
+                </p>
+              </div>
+              <a href="/tasks/<%= t._id %>" class="rem-info" title="세부사항"><i class="fa-solid fa-circle-info"></i></a>
+              <!-- 옆 칸으로 이동 -->
+              <form action="/tasks/<%= t._id %>/move?_method=PUT" method="POST">
+                <button type="submit" class="rem-move" title="<%= s.key === 'done' ? 'Need Review로' : '다음 단계로' %>">
+                  <i class="fa-solid <%= s.key === 'done' ? 'fa-arrow-left' : 'fa-arrow-right' %>"></i>
+                </button>
+              </form>
             </div>
-            <% if (colTasks.length === 0) { %>
-              <p class="column-empty">작업 없음</p>
-            <% } %>
-            <% colTasks.forEach((t) => { %>
-              <% const found = members.filter((m) => m.id === t.assignee); %>
-              <% const assignee = found.length > 0 ? found[0] : null; %>
-              <article class="task-card">
-                <div class="task-tags">
-                  <span class="tag dark"><%= col.label %></span>
-                  <% if (t.dueDate) { %><span class="tag"><%= formatDate(t.dueDate) %></span><% } %>
-                </div>
-                <p class="task-title"><%= t.title %></p>
-                <div class="task-foot">
-                  <% if (assignee) { %>
-                    <span class="avatar sm" title="<%= assignee.name %>"><%= assignee.name[0] %></span>
-                    <span class="muted small"><%= assignee.name %></span>
-                  <% } else { %>
-                    <span class="muted small">담당자 없음</span>
-                  <% } %>
-                </div>
-              </article>
-            <% }) %>
-          </section>
-        <% }) %>
+          <% }) %>
+
+          <!-- 새 작업 -->
+          <form action="/tasks" method="POST" class="rem-row rem-add">
+            <input type="hidden" name="projectId" value="<%= project._id %>">
+            <input type="hidden" name="status" value="<%= s.key %>">
+            <input type="text" name="title" placeholder="새로운 작업 입력">
+          </form>
+        </div>
+      <% }) %>
       </div>
     </section>
   </div>
