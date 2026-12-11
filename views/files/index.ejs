@@ -1,0 +1,53 @@
+<div class="dashboard">
+  <%- include("../partials/projectPanel") %>
+  <div class="main-col">
+    <%- include("../partials/projectHeader") %>
+    <section class="card reminders file-tab">
+      <div class="rem-head">
+        <h3>파일</h3>
+      </div>
+      <div class="rem-section file-section">
+        <p class="rem-section-title"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> 파일 업로드</p>
+      <form class="file-upload" action="/files" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="projectId" value="<%= project._id %>">
+        <label>첨부파일 <span class="muted small">최대 10MB</span>
+          <input type="file" name="file" required>
+        </label>
+        <label>설명 <span class="muted small">(선택)</span>
+          <input name="description" type="text" maxlength="300" placeholder="어떤 자료인지 적어 주세요">
+        </label>
+        <button class="btn primary" type="submit">업로드</button>
+      </form>
+      </div>
+      <div class="rem-section file-section">
+      <p class="rem-section-title"><i class="fa-regular fa-folder" aria-hidden="true"></i> 프로젝트 자료</p>
+      <% if (files.length === 0) { %>
+        <div class="list-empty">
+          <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+          <p>아직 올린 파일이 없어요.</p>
+          <p class="small muted">위에서 팀과 공유할 자료를 올려 보세요.</p>
+        </div>
+      <% } %>
+      <ul class="file-list">
+        <% for (const file of files) { %>
+          <li class="rem-row file-row">
+            <span class="activity-icon"><i class="fa-regular fa-file" aria-hidden="true"></i></span>
+            <div class="rem-body file-detail">
+              <a class="file-name" href="/files/<%= file._id %>"><%= file.fileName %></a>
+              <% if (file.description) { %><p class="rem-content"><%= file.description %></p><% } %>
+            </div>
+            <div class="actions file-actions">
+              <a class="btn icon" href="/files/<%= file._id %>" aria-label="다운로드" title="다운로드"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
+              <% if (file.userId === userId || isOwner) { %>
+                <form action="/files/<%= file._id %>?_method=DELETE" method="POST" onsubmit="return confirm('이 파일을 삭제할까요?');">
+                  <button class="btn icon danger" type="submit" aria-label="삭제" title="삭제"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+                </form>
+              <% } %>
+            </div>
+          </li>
+        <% } %>
+      </ul>
+      </div>
+    </section>
+  </div>
+</div>
