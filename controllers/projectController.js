@@ -66,6 +66,7 @@ const loadProjectPage = async (req, selectedId) => {
   let members = [];
   let tasks = [];
   let status = "시작 전";
+  let summary = null;
   if (project) {
     // 멤버 정보
     for (let i = 0; i < project.members.length; i++) {
@@ -84,6 +85,17 @@ const loadProjectPage = async (req, selectedId) => {
     const doneCount = tasks.filter((t) => t.status === "done").length;
     if (tasks.length > 0)
       status = doneCount === tasks.length ? "완료" : "진행 중";
+
+    // 왼쪽 요약
+    const projectId = String(project._id);
+    summary = {
+      tasks: tasks.length,
+      tasksDone: doneCount,
+      snippets: (await Snippet.find({ projectId })).length,
+      notes: (await Note.find({ projectId })).length,
+      links: (await Link.find({ projectId })).length,
+      files: (await File.find({ projectId })).length,
+    };
   }
 
   return {
@@ -94,6 +106,7 @@ const loadProjectPage = async (req, selectedId) => {
     members,
     tasks,
     status,
+    summary,
     createdDate: project ? formatDate(project.createdAt) : "",
     updatedDate: project ? formatDate(project.updatedAt) : "",
   };
@@ -188,19 +201,18 @@ const renderDashboard = async (req, res, selectedId, message) => {
     }
 
     // 다가오는 마감 (7일 이내)
+    const today = formatDate(new Date());
+    const weekLater = formatDate(new Date(Date.now() + 7 * DAY));
     const soon = tasks.filter(
-      (t) =>
-        t.status !== "done" &&
-        t.dueDate &&
-        t.dueDate.getTime() < Date.now() + 7 * DAY,
+      (t) => t.status !== "done" && t.dueDate && t.dueDate <= weekLater,
     );
     for (let i = 0; i < soon.length && i < 6; i++) {
       const t = soon[i];
       const assignee = members.filter((m) => m.id === t.assignee);
       upcoming.push({
         title: t.title,
-        due: formatDate(t.dueDate),
-        overdue: t.dueDate.getTime() + DAY < Date.now(),
+        due: t.dueDate,
+        overdue: t.dueDate < today,
         assignee: assignee.length > 0 ? assignee[0].name : "",
       });
     }
@@ -222,6 +234,7 @@ const renderDashboard = async (req, res, selectedId, message) => {
     isOwner: page.isOwner,
     members,
     status: page.status,
+    summary: page.summary,
     createdDate: page.createdDate,
     updatedDate: page.updatedDate,
     message: message || null,

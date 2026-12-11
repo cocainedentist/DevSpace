@@ -20,6 +20,18 @@
       <% }) %>
     </div>
   <% }) %>
+  <% if (locals.summary) { %>
+    <!-- 요약 -->
+    <div class="panel-group">
+      <h4 class="panel-title">요약</h4>
+      <div class="panel-summary">
+        <p><span><i class="fa-solid fa-list-check"></i> 작업</span> <%= summary.tasksDone %>/<%= summary.tasks %></p>
+        <p><span><i class="fa-solid fa-code"></i> 코드</span> <%= summary.snippets %></p>
+        <p><span><i class="fa-regular fa-note-sticky"></i> 메모</span> <%= summary.notes %></p>
+        <p><span><i class="fa-solid fa-link"></i> 링크 · 파일</span> <%= summary.links %>/<%= summary.files %></p>
+      </div>
+    </div>
+  <% } %>
   <% if (!project) { %>
     <a href="/projects/new" class="panel-add">
       <i class="fa-regular fa-folder-open"></i>

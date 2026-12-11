@@ -4,42 +4,65 @@
   <div class="main-col">
     <%- include("../partials/projectHeader") %>
 
-    <!-- 작업 보드 -->
-    <section class="card">
-      <div class="board">
-        <% columns.forEach((col) => { %>
-          <% const colTasks = tasks.filter((t) => t.status === col.key); %>
-          <section class="column">
-            <div class="column-head">
-              <span><span class="status-dot <%= col.key %>"></span><%= col.label %> <span class="muted"><%= colTasks.length %></span></span>
-              <%# TODO: 작업 추가 링크 %>
-              <span class="muted" title="작업 추가 (준비 중)"><i class="fa-solid fa-plus"></i></span>
-            </div>
-            <% if (colTasks.length === 0) { %>
-              <p class="column-empty">작업 없음</p>
-            <% } %>
-            <% colTasks.forEach((t) => { %>
-              <% const found = members.filter((m) => m.id === t.assignee); %>
-              <% const assignee = found.length > 0 ? found[0] : null; %>
-              <article class="task-card">
-                <div class="task-tags">
-                  <span class="tag dark"><%= col.label %></span>
-                  <% if (t.dueDate) { %><span class="tag"><%= formatDate(t.dueDate) %></span><% } %>
-                </div>
-                <p class="task-title"><%= t.title %></p>
-                <div class="task-foot">
-                  <% if (assignee) { %>
-                    <span class="avatar sm" title="<%= assignee.name %>"><%= assignee.name[0] %></span>
-                    <span class="muted small"><%= assignee.name %></span>
-                  <% } else { %>
-                    <span class="muted small">담당자 없음</span>
-                  <% } %>
-                </div>
-              </article>
-            <% }) %>
-          </section>
-        <% }) %>
+    <!-- 작업 목록 -->
+    <section class="card reminders">
+      <div class="rem-head">
+        <h3>작업</h3>
+        <span class="rem-count"><%= todoTasks.length %></span>
       </div>
+
+      <!-- 진행 중 -->
+      <% todoTasks.forEach((t) => { %>
+        <% const found = members.filter((m) => m.id === t.assignee); %>
+        <% const st = statuses.filter((s) => s.key === t.status); %>
+        <div class="rem-row">
+          <form action="/tasks/<%= t._id %>/done?_method=PUT" method="POST">
+            <button type="submit" class="rem-check" title="완료"></button>
+          </form>
+          <div class="rem-body">
+            <p class="rem-title">
+              <% if (priorityMarks[t.priority]) { %><span class="rem-priority"><%= priorityMarks[t.priority] %></span><% } %>
+              <%= t.title %>
+            </p>
+            <% if (t.content) { %><p class="rem-content"><%= t.content %></p><% } %>
+            <p class="rem-meta">
+              <% if (t.status !== "todo" && st.length > 0) { %><span class="rem-status"><%= st[0].label %></span><% } %>
+              <% if (t.dueDate) { %><span class="<%= t.dueDate < today ? 'overdue' : '' %>"><%= t.dueDate === today ? "오늘" : t.dueDate %></span><% } %>
+              <% if (found.length > 0) { %><span><i class="fa-regular fa-user"></i> <%= found[0].name %></span><% } %>
+            </p>
+          </div>
+          <a href="/tasks/<%= t._id %>" class="rem-info" title="세부사항"><i class="fa-solid fa-circle-info"></i></a>
+        </div>
+      <% }) %>
+
+      <!-- 새 작업 -->
+      <form action="/tasks" method="POST" class="rem-row rem-add">
+        <span class="rem-check add"><i class="fa-solid fa-plus"></i></span>
+        <input type="hidden" name="projectId" value="<%= project._id %>">
+        <input type="text" name="title" placeholder="새로운 작업">
+      </form>
+
+      <!-- 완료됨 -->
+      <% if (doneTasks.length > 0) { %>
+        <p class="rem-done-title">완료됨 <span class="muted"><%= doneTasks.length %></span></p>
+        <% doneTasks.forEach((t) => { %>
+          <% const found = members.filter((m) => m.id === t.assignee); %>
+          <div class="rem-row done">
+            <form action="/tasks/<%= t._id %>/done?_method=PUT" method="POST">
+              <button type="submit" class="rem-check checked" title="완료 취소"></button>
+            </form>
+            <div class="rem-body">
+              <p class="rem-title"><%= t.title %></p>
+              <% if (t.content) { %><p class="rem-content"><%= t.content %></p><% } %>
+              <p class="rem-meta">
+                <% if (t.dueDate) { %><span><%= t.dueDate %></span><% } %>
+                <% if (found.length > 0) { %><span><i class="fa-regular fa-user"></i> <%= found[0].name %></span><% } %>
+              </p>
+            </div>
+            <a href="/tasks/<%= t._id %>" class="rem-info" title="세부사항"><i class="fa-solid fa-circle-info"></i></a>
+          </div>
+        <% }) %>
+      <% } %>
     </section>
   </div>
 </div>
