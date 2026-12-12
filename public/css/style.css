@@ -337,7 +337,8 @@ input.locked { background: var(--soft); color: var(--muted); cursor: not-allowed
 }
 .file-tab .file-section { margin-top: 12px; }
 
-.file-tab input[name="description"]::placeholder {
+.file-tab input[name="description"]::placeholder,
+.note-content::placeholder {
   color: #a1a1aa;
   opacity: 1;
 }

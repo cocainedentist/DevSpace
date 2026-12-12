@@ -1,0 +1,51 @@
+<div class="dashboard">
+  <%- include("../partials/projectPanel") %>
+  <div class="main-col">
+    <%- include("../partials/projectHeader") %>
+    <section class="card reminders">
+      <div class="rem-head"><h3>메모</h3></div>
+      <div class="rem-section">
+        <h4 class="rem-section-title"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i> <%= editing ? '메모 수정' : '메모 작성' %></h4>
+        <br>
+        <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+        <form action="<%= editing ? `/notes/${editing._id}?_method=PUT` : '/notes' %>" method="POST">
+          <input type="hidden" name="projectId" value="<%= project._id %>">
+          <label>제목
+            <input name="title" maxlength="100" value="<%= input.title || '' %>" style="background: var(--surface)" required>
+          </label>
+          <label>내용
+            <textarea class="note-content" name="content" rows="4" maxlength="5000" style="background: var(--surface); resize: vertical" placeholder="결정한 이유나 팀원이 알아야 할 내용을 적어주세요" required><%= input.content || '' %></textarea>
+          </label>
+          <div class="actions">
+            <% if (editing) { %><a class="btn" href="/notes/project/<%= project._id %>">취소</a><% } %>
+            <button class="btn primary" type="submit"><%= editing ? '수정 저장' : '메모 저장' %></button>
+          </div>
+        </form>
+      </div>
+      <br>
+      <h4 class="card-title">저장한 메모</h4>
+      <% if (!notes.length) { %>
+        <div class="list-empty"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i><p>아직 저장한 메모가 없어요.</p></div>
+      <% } %>
+      <% for (const note of notes) { %>
+        <div class="rem-row">
+          <details class="rem-body" <%= selectedId === String(note._id) ? 'open' : '' %>>
+            <summary style="cursor: pointer; overflow-wrap: anywhere">
+              <strong class="rem-title"><%= note.title %></strong>
+              <% if (note.createdAt) { %><span class="muted small"> · <%= note.createdAt.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' }) %></span><% } %>
+            </summary>
+            <p class="small" style="margin-top: 10px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere"><%= note.content %></p>
+          </details>
+          <% if (note.userId === userId) { %>
+            <div class="actions">
+              <a class="btn icon" href="/notes/<%= note._id %>?edit=1" aria-label="메모 수정" title="수정"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
+              <form action="/notes/<%= note._id %>?_method=DELETE" method="POST" onsubmit="return confirm('이 메모를 삭제할까요?');">
+                <button class="btn icon danger" type="submit" aria-label="메모 삭제" title="삭제"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+              </form>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </section>
+  </div>
+</div>
