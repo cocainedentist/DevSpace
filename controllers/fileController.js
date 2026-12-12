@@ -5,14 +5,13 @@
 const asyncHandler = require("express-async-handler");
 const path = require("node:path");
 const fs = require("node:fs/promises");
-const { randomUUID } = require("node:crypto");
 const File = require("../models/File");
 const Project = require("../models/Project");
 const { loadProjectPage } = require("./projectController");
 
 // 담당: 최서진
 
-// public 밖에 저장해서 다운로드는 반드시 로그인과 멤버 검사를 거친다.
+// 이전에 올린 로컬 파일을 계속 내려받을 수 있도록 유지한다.
 const uploadDir = path.join(__dirname, "..", "uploads");
 const isId = (id) => typeof id === "string" && /^[a-f0-9]{24}$/i.test(id);
 const showError = (req, res, status, message) =>
@@ -63,8 +62,6 @@ const uploadFile = asyncHandler(async (req, res) => {
   if (!project) return showError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
   if (!req.file) return showError(req, res, 400, "올릴 파일을 선택하세요.");
 
-  const name = randomUUID();
-  const diskPath = path.join(uploadDir, name);
   const originalName = req.file.originalname;
   let decodedName = originalName;
 
@@ -80,20 +77,12 @@ const uploadFile = asyncHandler(async (req, res) => {
     .replace(/[\x00-\x1f\x7f]/g, "")
     .trim() || "download";
 
-  console.log("파일명 확인:", { received: req.file.originalname, toSave: fileName });
-
-  await fs.mkdir(uploadDir, { recursive: true });
-  await fs.writeFile(diskPath, req.file.buffer, { flag: "wx" });
-  try {
-    await File.create({
-      projectId: String(project._id), userId: req.userId, fileName,
-      filePath: `uploads/${name}`, size: req.file.size,
-      description: typeof description === "string" ? description.trim() : "",
-    });
-  } catch (err) {
-    await fs.unlink(diskPath).catch(console.error);
-    throw err;
-  }
+  // 파일 본체와 정보를 함께 저장한다. 라우터의 10MB 제한은 그대로 둔다.
+  await File.create({
+    projectId: String(project._id), userId: req.userId, fileName,
+    filePath: "mongodb", data: req.file.buffer, size: req.file.size,
+    description: typeof description === "string" ? description.trim() : "",
+  });
   res.redirect(`/files/project/${project._id}`);
 });
 
@@ -103,6 +92,18 @@ const getFile = asyncHandler(async (req, res, next) => {
   if (!file || !(await findProject(file.projectId, req.userId))) {
     return showError(req, res, 404, "파일을 찾을 수 없습니다.");
   }
+  // 멤버 확인이 끝난 뒤에만 파일 본체를 DB에서 읽는다.
+  if (file.filePath === "mongodb") {
+    const stored = await File.findById(file._id).select("+data");
+    if (!stored || !Buffer.isBuffer(stored.data)) {
+      return showError(req, res, 404, "저장된 파일을 찾을 수 없습니다.");
+    }
+    res.attachment(file.fileName);
+    res.set("Content-Type", "application/octet-stream");
+    res.set("X-Content-Type-Options", "nosniff");
+    return res.send(stored.data);
+  }
+
   const diskPath = getDiskPath(file);
   if (!diskPath) return showError(req, res, 404, "저장된 파일을 찾을 수 없습니다.");
   res.download(diskPath, file.fileName, {
