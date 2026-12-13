@@ -6,13 +6,12 @@ const mongoose = require("mongoose");
 
 const fileSchema = new mongoose.Schema(
   {
-    projectId: { type: String, required: true },
-    userId: { type: String }, // 업로드 한 사람 id
+    projectId: { type: String, required: true }, // 프로젝트 id
+    userId: { type: String }, // 올린 사람 id
     fileName: { type: String, required: true }, // 원본 파일명
-    filePath: { type: String, required: true }, // 저장 경로
-    data: { type: Buffer, select: false }, // 파일 본체: 목록 조회에는 가져오지 않음
-    size: Number,
-    description: { type: String, default: "" },
+    data: { type: Buffer, select: false }, // 파일 내용 (목록 조회 시 제외)
+    size: { type: Number }, // 파일 크기 (byte)
+    description: { type: String, default: "" }, // 설명
   },
   { timestamps: true },
 );
