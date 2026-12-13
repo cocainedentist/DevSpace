@@ -1,3 +1,7 @@
+/*
+  코드 관리 라우트
+*/
+
 const express = require("express");
 const router = express.Router();
 const { getAllSnippets, newSnippetForm, createSnippet, getSnippet, updateSnippet, downloadSnippet, deleteSnippet } = require("../controllers/snippetController");

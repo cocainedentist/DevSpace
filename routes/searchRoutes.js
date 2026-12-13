@@ -1,3 +1,7 @@
+/*
+  검색 기능 라우트
+*/
+
 const express = require("express");
 const router = express.Router();
 const { search } = require("../controllers/searchController");

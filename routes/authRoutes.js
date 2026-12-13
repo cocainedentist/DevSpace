@@ -1,3 +1,7 @@
+/*
+  로그인 및 회원가입 라우트
+*/
+
 const express = require("express");
 const router = express.Router();
 const checkLogin = require("../middlewares/checkLogin");

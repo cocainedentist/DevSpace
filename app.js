@@ -1,3 +1,7 @@
+/*  
+  DevSpace
+*/
+
 require("dotenv").config();
 const express = require("express");
 const expressLayouts = require("express-ejs-layouts");
@@ -41,9 +45,7 @@ app.use("/ai", checkLogin, require("./routes/aiRoutes"));
 
 // 404
 app.use((req, res) => {
-  res
-    .status(404)
-    .render("error", { title: "404", message: "Page Not Found" });
+  res.status(404).render("error", { title: "404", message: "Page Not Found" });
 });
 
 // 에러 처리

@@ -1,3 +1,7 @@
+/*
+  파일 관리 라우트
+*/
+
 const express = require("express");
 const multer = require("multer");
 const router = express.Router();
