@@ -1,12 +1,26 @@
 /*
-  링크 공유
+  링크 관리
 */
 
 const asyncHandler = require("express-async-handler");
 const Link = require("../models/Link");
 const Project = require("../models/Project");
 const { loadProjectPage } = require("./projectController");
-const { isId, trimText, renderError } = require("../utils/common");
+
+// id 형식 확인 (형식이 틀리면 findById에서 에러남)
+const isId = (id) => /^[a-f0-9]{24}$/i.test(id);
+
+// 앞뒤 공백 제거 (문자열이 아니면 빈 문자열)
+const trimText = (value) => (typeof value === "string" ? value.trim() : "");
+
+// 에러 화면
+const showError = (req, res, status, message) => {
+  res.status(status).render("error", {
+    title: String(status),
+    message,
+    userName: req.userName,
+  });
+};
 
 // http, https 주소만 허용 (아니면 null)
 const parseUrl = (value) => {
@@ -19,15 +33,18 @@ const parseUrl = (value) => {
   }
 };
 
+// 내가 멤버인 프로젝트 찾기
+const findMyProject = async (projectId, userId) => {
+  if (!isId(projectId)) return null;
+  return await Project.findOne({ _id: projectId, members: userId });
+};
+
 // 내가 멤버인 프로젝트의 링크 찾기
 const findMyLink = async (req) => {
   if (!isId(req.params.linkId)) return null;
   const link = await Link.findById(req.params.linkId);
   if (!link) return null;
-  const project = await Project.findOne({
-    _id: link.projectId,
-    members: req.userId,
-  });
+  const project = await findMyProject(link.projectId, req.userId);
   if (!project) return null;
   return { link, project };
 };
@@ -36,7 +53,7 @@ const findMyLink = async (req) => {
 const renderLinks = async (req, res, projectId, input, error) => {
   const page = await loadProjectPage(req, projectId);
   if (page.notFound) {
-    return renderError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
+    return showError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
   }
   if (!page.project) return res.redirect("/projects");
 
@@ -75,23 +92,15 @@ const renderLinks = async (req, res, projectId, input, error) => {
 // @desc  링크 목록
 // @route GET /links/project/:projectId
 const getAllLinks = asyncHandler(async (req, res) => {
-  const projectId = req.params.projectId;
-  if (projectId && !isId(projectId)) {
-    return renderError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
-  }
-  await renderLinks(req, res, projectId);
+  await renderLinks(req, res, req.params.projectId);
 });
 
 // @desc  링크 추가
 // @route POST /links
 const createLink = asyncHandler(async (req, res) => {
-  const projectId = req.body.projectId;
-  const project = isId(projectId)
-    ? await Project.findOne({ _id: projectId, members: req.userId })
-    : null;
-  if (!project) {
-    return renderError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
-  }
+  const project = await findMyProject(req.body.projectId, req.userId);
+  if (!project) return showError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
+  const projectId = String(project._id);
 
   const input = {
     title: trimText(req.body.title),
@@ -123,18 +132,18 @@ const createLink = asyncHandler(async (req, res) => {
 const getLink = asyncHandler(async (req, res) => {
   const found = await findMyLink(req);
   const url = found ? parseUrl(found.link.url) : null;
-  if (!url) return renderError(req, res, 404, "링크를 찾을 수 없습니다.");
+  if (!url) return showError(req, res, 404, "링크를 찾을 수 없습니다.");
   res.redirect(url.href);
 });
 
-// @desc  링크 삭제 (작성자 또는 프로젝트 관리자)
+// @desc  링크 삭제 (작성자 또는 관리자)
 // @route DELETE /links/:linkId
 const deleteLink = asyncHandler(async (req, res) => {
   const found = await findMyLink(req);
-  if (!found) return renderError(req, res, 404, "링크를 찾을 수 없습니다.");
+  if (!found) return showError(req, res, 404, "링크를 찾을 수 없습니다.");
   const { link, project } = found;
   if (link.userId !== req.userId && project.userId !== req.userId) {
-    return renderError(req, res, 403, "링크를 삭제할 권한이 없습니다.");
+    return showError(req, res, 403, "링크를 삭제할 권한이 없습니다.");
   }
   await Link.deleteOne({ _id: link._id });
   res.redirect(`/links/project/${project._id}`);

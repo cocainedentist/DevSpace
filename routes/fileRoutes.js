@@ -8,7 +8,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 2, fieldSize: 4096 },
 }).single("file");
 
-// 업로드 폼에서 파일 한 개와 프로젝트 ID, 설명을 받는다.
+// 파일 한 개 + 프로젝트 id, 설명 (10MB 제한)
 const readFile = (req, res, next) => {
   upload(req, res, (err) => {
     if (!err) return next();

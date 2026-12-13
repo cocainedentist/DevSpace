@@ -5,10 +5,24 @@
 const asyncHandler = require("express-async-handler");
 const Note = require("../models/Note");
 const Project = require("../models/Project");
-const { loadProjectPage } = require("./projectController");
-const { isId, trimText, renderError } = require("../utils/common");
+const { loadProjectPage, formatDate } = require("./projectController");
 
 const inputError = "제목은 1~100자, 내용은 1~5,000자로 입력하세요.";
+
+// id 형식 확인 (형식이 틀리면 findById에서 에러남)
+const isId = (id) => /^[a-f0-9]{24}$/i.test(id);
+
+// 앞뒤 공백 제거 (문자열이 아니면 빈 문자열)
+const trimText = (value) => (typeof value === "string" ? value.trim() : "");
+
+// 에러 화면
+const showError = (req, res, status, message) => {
+  res.status(status).render("error", {
+    title: String(status),
+    message,
+    userName: req.userName,
+  });
+};
 
 // 입력값 정리
 const readInput = (body) => ({
@@ -44,7 +58,7 @@ const renderNotes = async (req, res, projectId, options) => {
   const opt = options || {};
   const page = await loadProjectPage(req, projectId);
   if (page.notFound) {
-    return renderError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
+    return showError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
   }
   if (!page.project) return res.redirect("/projects");
 
@@ -69,6 +83,7 @@ const renderNotes = async (req, res, projectId, options) => {
     updatedDate: page.updatedDate,
     message: null,
     notes,
+    formatDate,
     input: opt.input || {},
     error: opt.error || null,
     editing: opt.editing || null,
@@ -79,20 +94,14 @@ const renderNotes = async (req, res, projectId, options) => {
 // @desc  메모 목록
 // @route GET /notes/project/:projectId
 const getAllNotes = asyncHandler(async (req, res) => {
-  const projectId = req.params.projectId;
-  if (projectId && !isId(projectId)) {
-    return renderError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
-  }
-  await renderNotes(req, res, projectId);
+  await renderNotes(req, res, req.params.projectId);
 });
 
 // @desc  메모 추가
 // @route POST /notes
 const createNote = asyncHandler(async (req, res) => {
   const project = await findMyProject(req.body.projectId, req.userId);
-  if (!project) {
-    return renderError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
-  }
+  if (!project) return showError(req, res, 404, "프로젝트를 찾을 수 없습니다.");
   const projectId = String(project._id);
 
   const input = readInput(req.body);
@@ -112,12 +121,12 @@ const createNote = asyncHandler(async (req, res) => {
 // @route GET /notes/:noteId
 const getNote = asyncHandler(async (req, res) => {
   const found = await findMyNote(req);
-  if (!found) return renderError(req, res, 404, "메모를 찾을 수 없습니다.");
+  if (!found) return showError(req, res, 404, "메모를 찾을 수 없습니다.");
   const note = found.note;
 
   const editing = req.query.edit === "1";
   if (editing && note.userId !== req.userId) {
-    return renderError(req, res, 403, "메모를 수정할 권한이 없습니다.");
+    return showError(req, res, 403, "메모를 수정할 권한이 없습니다.");
   }
   await renderNotes(req, res, String(found.project._id), {
     selectedId: String(note._id),
@@ -130,10 +139,10 @@ const getNote = asyncHandler(async (req, res) => {
 // @route PUT /notes/:noteId
 const updateNote = asyncHandler(async (req, res) => {
   const found = await findMyNote(req);
-  if (!found) return renderError(req, res, 404, "메모를 찾을 수 없습니다.");
+  if (!found) return showError(req, res, 404, "메모를 찾을 수 없습니다.");
   const note = found.note;
   if (note.userId !== req.userId) {
-    return renderError(req, res, 403, "메모를 수정할 권한이 없습니다.");
+    return showError(req, res, 403, "메모를 수정할 권한이 없습니다.");
   }
 
   const input = readInput(req.body);
@@ -154,9 +163,9 @@ const updateNote = asyncHandler(async (req, res) => {
 // @route DELETE /notes/:noteId
 const deleteNote = asyncHandler(async (req, res) => {
   const found = await findMyNote(req);
-  if (!found) return renderError(req, res, 404, "메모를 찾을 수 없습니다.");
+  if (!found) return showError(req, res, 404, "메모를 찾을 수 없습니다.");
   if (found.note.userId !== req.userId) {
-    return renderError(req, res, 403, "메모를 삭제할 권한이 없습니다.");
+    return showError(req, res, 403, "메모를 삭제할 권한이 없습니다.");
   }
   await Note.deleteOne({ _id: found.note._id });
   res.redirect(`/notes/project/${found.project._id}`);

@@ -296,51 +296,33 @@ input.locked { background: var(--soft); color: var(--muted); cursor: not-allowed
 .segmented input { display: inline; width: auto; margin: 0; }
 .auth-card form + form { margin-top: 10px; }
 
-/* files.css 파일 탭 전용 */
-.file-tab .file-upload {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  align-items: end; gap: 12px; padding-top: 14px;
-}
-.file-tab .file-upload label { margin: 0; min-width: 0; }
-
-/* 높이는 파일 탭 입력칸에만 적용 */
-.file-tab .file-upload input {
-  height: 44px;
-}
-
-/* 배경색은 파일 탭 입력칸과 링크 주소 칸이 공유 */
-.file-tab .file-upload input,
-.link-form input {
-  background: var(--surface);
-}
-
-.file-tab input[type="file"] { padding: 6px; font-size: 13px; }
-.file-tab input[type="file"]::file-selector-button {
+/* ===== 메모, 링크, 파일 ===== */
+.form-section { margin-top: 12px; margin-bottom: 24px; }
+.form-section form { margin-top: 14px; }
+.form-section input, .form-section textarea { background: var(--surface); }
+.form-section textarea { resize: vertical; }
+.form-section ::placeholder { color: #a1a1aa; }
+.list-title { margin-bottom: 4px; }
+.rem-body.wrap { overflow-wrap: anywhere; }
+a.rem-title { font-weight: 600; text-decoration: none; }
+a.rem-title:hover { text-decoration: underline; }
+.rem-row .btn.icon { padding: 9px 10px; }
+.rem-row .btn.icon:hover { background: var(--soft); }
+/* 메모 펼치기 */
+.note summary { cursor: pointer; overflow-wrap: anywhere; }
+.note-content { margin-top: 10px; font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* 파일 업로드 (입력칸 두 개 + 버튼 한 줄) */
+.file-upload { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 12px; }
+.file-upload label { margin: 0; min-width: 0; }
+.file-upload input { height: 44px; }
+.file-upload input[type="file"] { padding: 6px; font-size: 13px; }
+.file-upload input[type="file"]::file-selector-button {
   padding: 6px 9px; margin-right: 8px; border: 0; border-radius: 7px;
   background: var(--soft); color: var(--text); font: inherit; cursor: pointer;
 }
-.file-tab .file-list { list-style: none; margin: 0; padding: 0; }
-.file-tab .file-row {
-  display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border);
-}
-.file-tab .file-row:last-child { border-bottom: 0; }
-.file-tab .file-detail { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.file-tab .file-detail p { margin-top: 4px; }
-.file-tab .file-name { font-size: 15px; font-weight: 600; text-decoration: none; }
-.file-tab .file-name:hover { text-decoration: underline; }
-.file-tab .file-actions { flex-shrink: 0; }
-.file-tab .file-actions .btn { padding: 9px 10px; }
-.file-tab .file-actions .btn:hover { background: var(--soft); }
 @media (max-width: 1100px) {
-  .file-tab .file-upload { grid-template-columns: minmax(0, 1fr); }
-  .file-tab .file-upload .btn { justify-self: start; }
-}
-.file-tab .file-section { margin-top: 12px; }
-
-.file-tab input[name="description"]::placeholder,
-.note-content::placeholder {
-  color: #a1a1aa;
-  opacity: 1;
+  .file-upload { grid-template-columns: 1fr; }
+  .file-upload .btn { justify-self: start; }
 }
 
 /* ===== 검색 결과 ===== */

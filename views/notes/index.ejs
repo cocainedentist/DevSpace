@@ -1,51 +1,52 @@
 <div class="dashboard">
   <%- include("../partials/projectPanel") %>
+
   <div class="main-col">
     <%- include("../partials/projectHeader") %>
+
+    <!-- 메모 -->
     <section class="card reminders">
       <div class="rem-head"><h3>메모</h3></div>
-      <div class="rem-section">
-        <h4 class="rem-section-title"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i> <%= editing ? '메모 수정' : '메모 작성' %></h4>
-        <br>
-        <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+
+      <!-- 작성 / 수정 -->
+      <div class="rem-section form-section">
+        <p class="rem-section-title"><i class="fa-regular fa-note-sticky"></i> <%= editing ? "메모 수정" : "메모 작성" %></p>
+        <% if (error) { %><p class="error"><%= error %></p><% } %>
         <form action="<%= editing ? `/notes/${editing._id}?_method=PUT` : '/notes' %>" method="POST">
           <input type="hidden" name="projectId" value="<%= project._id %>">
-          <label>제목
-            <input name="title" maxlength="100" value="<%= input.title || '' %>" style="background: var(--surface)" required>
-          </label>
-          <label>내용
-            <textarea class="note-content" name="content" rows="4" maxlength="5000" style="background: var(--surface); resize: vertical" placeholder="결정한 이유나 팀원이 알아야 할 내용을 적어주세요" required><%= input.content || '' %></textarea>
-          </label>
+          <label>제목<input type="text" name="title" maxlength="100" value="<%= input.title || '' %>" required></label>
+          <label>내용<textarea name="content" rows="4" maxlength="5000" placeholder="결정한 이유나 팀원이 알아야 할 내용을 적어 주세요" required><%= input.content || "" %></textarea></label>
           <div class="actions">
-            <% if (editing) { %><a class="btn" href="/notes/project/<%= project._id %>">취소</a><% } %>
-            <button class="btn primary" type="submit"><%= editing ? '수정 저장' : '메모 저장' %></button>
+            <% if (editing) { %><a href="/notes/project/<%= project._id %>" class="btn">취소</a><% } %>
+            <button type="submit" class="btn primary"><%= editing ? "수정 저장" : "메모 저장" %></button>
           </div>
         </form>
       </div>
-      <br>
-      <h4 class="card-title">저장한 메모</h4>
-      <% if (!notes.length) { %>
-        <div class="list-empty"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i><p>아직 저장한 메모가 없어요.</p></div>
+
+      <!-- 저장한 메모 -->
+      <h4 class="card-title list-title">저장한 메모 <span class="muted"><%= notes.length %></span></h4>
+      <% if (notes.length === 0) { %>
+        <div class="list-empty"><i class="fa-regular fa-note-sticky"></i><p>아직 저장한 메모가 없습니다.</p></div>
       <% } %>
-      <% for (const note of notes) { %>
+      <% notes.forEach((note) => { %>
         <div class="rem-row">
-          <details class="rem-body" <%= selectedId === String(note._id) ? 'open' : '' %>>
-            <summary style="cursor: pointer; overflow-wrap: anywhere">
+          <details class="rem-body note" <%= selectedId === String(note._id) ? "open" : "" %>>
+            <summary>
               <strong class="rem-title"><%= note.title %></strong>
-              <% if (note.createdAt) { %><span class="muted small"> · <%= note.createdAt.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' }) %></span><% } %>
+              <span class="muted small"> · <%= formatDate(note.createdAt) %></span>
             </summary>
-            <p class="small" style="margin-top: 10px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere"><%= note.content %></p>
+            <p class="note-content"><%= note.content %></p>
           </details>
           <% if (note.userId === userId) { %>
             <div class="actions">
-              <a class="btn icon" href="/notes/<%= note._id %>?edit=1" aria-label="메모 수정" title="수정"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
+              <a href="/notes/<%= note._id %>?edit=1" class="btn icon" title="수정"><i class="fa-regular fa-pen-to-square"></i></a>
               <form action="/notes/<%= note._id %>?_method=DELETE" method="POST" onsubmit="return confirm('이 메모를 삭제할까요?');">
-                <button class="btn icon danger" type="submit" aria-label="메모 삭제" title="삭제"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+                <button type="submit" class="btn icon danger" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
               </form>
             </div>
           <% } %>
         </div>
-      <% } %>
+      <% }) %>
     </section>
   </div>
 </div>
