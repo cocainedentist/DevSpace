@@ -39,7 +39,7 @@
           <div class="actions">
             <a href="/links/<%= link._id %>" class="btn icon" target="_blank" rel="noopener" title="새 탭에서 열기"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
             <% if (link.userId === userId || isOwner) { %>
-              <form action="/links/<%= link._id %>?_method=DELETE" method="POST" onsubmit="return confirm('이 링크를 삭제할까요?');">
+              <form action="/links/<%= link._id %>?_method=DELETE" method="POST">
                 <button type="submit" class="btn icon danger" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
               </form>
             <% } %>

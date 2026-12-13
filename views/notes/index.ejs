@@ -40,7 +40,7 @@
           <% if (note.userId === userId) { %>
             <div class="actions">
               <a href="/notes/<%= note._id %>?edit=1" class="btn icon" title="수정"><i class="fa-regular fa-pen-to-square"></i></a>
-              <form action="/notes/<%= note._id %>?_method=DELETE" method="POST" onsubmit="return confirm('이 메모를 삭제할까요?');">
+              <form action="/notes/<%= note._id %>?_method=DELETE" method="POST" >
                 <button type="submit" class="btn icon danger" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
               </form>
             </div>

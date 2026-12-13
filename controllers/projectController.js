@@ -19,7 +19,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const statuses = [
   { key: "todo", label: "To do" },
   { key: "in-progress", label: "In Progress" },
-  { key: "review", label: "Need Review" }, 
+  { key: "review", label: "Need Review" },
   { key: "done", label: "Done" },
 ];
 
@@ -102,7 +102,7 @@ const loadProjectPage = async (req, selectedId) => {
   let status = "시작 전";
   let summary = null;
   if (project) {
-    //맴버 정보
+    // 멤버 정보
     members = await loadMembers(project);
     tasks = await Task.find({ projectId: String(project._id) }).sort({
       dueDate: "asc",
@@ -141,7 +141,7 @@ const loadProjectPage = async (req, selectedId) => {
 const renderDashboard = async (req, res, selectedId, message) => {
   const page = await loadProjectPage(req, selectedId);
   if (page.notFound) {
-    return notFound(req, res);;
+    return notFound(req, res);
   }
   const project = page.project;
   const members = page.members;

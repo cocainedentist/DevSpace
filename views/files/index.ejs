@@ -38,7 +38,7 @@
           <div class="actions">
             <a href="/files/<%= file._id %>" class="btn icon" title="다운로드"><i class="fa-solid fa-download"></i></a>
             <% if (file.userId === userId || isOwner) { %>
-              <form action="/files/<%= file._id %>?_method=DELETE" method="POST" onsubmit="return confirm('이 파일을 삭제할까요?');">
+              <form action="/files/<%= file._id %>?_method=DELETE" method="POST">
                 <button type="submit" class="btn icon danger" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
               </form>
             <% } %>
