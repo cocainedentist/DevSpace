@@ -12,7 +12,7 @@ const dbConnect = async () => {
     await mongoose.connect(process.env.DB_CONNECT);
     console.log("DB connected");
   } catch (err) {
-    console.log(err);
+    console.error(err);
   }
 };
 

@@ -19,7 +19,7 @@ const languages = [
 // 언어 이름 찾기
 const languageLabel = (key) => {
   const found = languages.filter((l) => l.key === key);
-  return found.length > 0 ? found[0].label : "기타";
+  return found.length > 0 ? found[0].label : "직접입력";
 };
 
 // 다운로드 파일 이름

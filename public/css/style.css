@@ -7,6 +7,7 @@
   --border: #ececee;
   --primary: #18181b;
   --danger: #dc2626;
+  --accent: #ff3b30;
   --radius: 20px;
 }
 * { box-sizing: border-box; }
@@ -205,7 +206,7 @@ button, .btn {
 .page h1 { margin-bottom: 12px; }
 
 /* ===== 첫 화면, 창 ===== */
-.auth-body { background: #f1f1f2; }
+.auth-body { background: var(--bg); }
 /* 첫 화면 */
 .landing {
   min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -254,13 +255,13 @@ input.locked { background: var(--soft); color: var(--muted); cursor: not-allowed
 .reminders { padding: 24px 28px; }
 .rem-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .rem-head h3 { font-size: 26px; font-weight: 700; }
-.rem-count { font-size: 26px; font-weight: 600; color: #FF3B30; }
+.rem-count { font-size: 26px; font-weight: 600; color: var(--accent); }
 
 .rem-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .rem-row form { margin: 0; }
 .rem-body { flex: 1; min-width: 0; }
 .rem-title { font-size: 15px; }
-.rem-priority { color: #FF3B30; font-weight: 700; margin-right: 4px; }
+.rem-priority { color: var(--accent); font-weight: 700; margin-right: 4px; }
 .rem-content { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .rem-meta { display: flex; gap: 4px; color: var(--muted); font-size: 13px; margin-top: 2px; }
 .rem-meta .overdue { color: var(--danger); }
@@ -273,7 +274,7 @@ input.locked { background: var(--soft); color: var(--muted); cursor: not-allowed
 .status-dot.done { background: #18181b; }
 
 /* 세부사항 버튼 */
-.rem-info { visibility: hidden; color: #FF3B30; font-size: 17px; margin-top: 1px; }
+.rem-info { visibility: hidden; color: var(--accent); font-size: 17px; margin-top: 1px; }
 .rem-row:hover .rem-info { visibility: visible; }
 .rem-move { padding: 2px 6px; border: 0; background: none; color: var(--muted); font-size: 15px; cursor: pointer; } /* 이동 화살표 */
 .rem-move:hover { color: var(--text); }

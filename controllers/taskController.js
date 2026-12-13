@@ -5,21 +5,14 @@
 const asyncHandler = require("express-async-handler");
 const Task = require("../models/Task");
 const Project = require("../models/Project");
-const User = require("../models/User");
 const {
   loadProjectPage,
   formatDate,
   formatDueDate,
+  statuses,
+  loadMembers,
 } = require("./projectController");
 const hoverLayout = "layouts/hoverLayout";
-
-// 작업 상태
-const statuses = [
-  { key: "todo", label: "To do" },
-  { key: "in-progress", label: "In Progress" },
-  { key: "review", label: "Need Review" },
-  { key: "done", label: "Done" },
-];
 
 // 우선순위
 const priorityMarks = { "": "", low: "!", medium: "!!", high: "!!!" };
@@ -34,16 +27,6 @@ const findMyTask = async (req) => {
   });
   if (!project) return null;
   return { task, project };
-};
-
-// 프로젝트 멤버 목록
-const loadMembers = async (project) => {
-  const members = [];
-  for (let i = 0; i < project.members.length; i++) {
-    const user = await User.findById(project.members[i]);
-    if (user) members.push({ id: String(user._id), name: user.name });
-  }
-  return members;
 };
 
 // 404

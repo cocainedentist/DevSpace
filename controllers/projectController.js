@@ -15,6 +15,14 @@ const hoverLayout = "layouts/hoverLayout";
 // 하루 (ms)
 const DAY = 24 * 60 * 60 * 1000;
 
+// 작업 상태
+const statuses = [
+  { key: "todo", label: "To do" },
+  { key: "in-progress", label: "In Progress" },
+  { key: "review", label: "Need Review" }, 
+  { key: "done", label: "Done" },
+];
+
 // 숫자 두 자리로 맞추기
 const twoDigits = (n) => (n < 10 ? "0" + n : String(n));
 
@@ -48,6 +56,27 @@ const formatDueDate = (input) => {
   return `${year}.${twoDigits(month)}.${twoDigits(day)}`;
 };
 
+// 프로젝트 멤버 목록
+const loadMembers = async (project) => {
+  const members = [];
+  for (let i = 0; i < project.members.length; i++) {
+    const user = await User.findById(project.members[i]);
+    if (user) {
+      members.push({ id: String(user._id), name: user.name, email: user.email });
+    }
+  }
+  return members;
+};
+
+// 404
+const notFound = (req, res) => {
+  res.status(404).render("error", {
+    title: "404",
+    message: "프로젝트를 찾을 수 없습니다.",
+    userName: req.userName,
+  });
+};
+
 // 프로젝트 화면 공통 데이터
 const loadProjectPage = async (req, selectedId) => {
   const projects = await Project.find({ members: req.userId }).sort({
@@ -73,17 +102,8 @@ const loadProjectPage = async (req, selectedId) => {
   let status = "시작 전";
   let summary = null;
   if (project) {
-    // 멤버 정보
-    for (let i = 0; i < project.members.length; i++) {
-      const user = await User.findById(project.members[i]);
-      if (user) {
-        members.push({
-          id: String(user._id),
-          name: user.name,
-          email: user.email,
-        });
-      }
-    }
+    //맴버 정보
+    members = await loadMembers(project);
     tasks = await Task.find({ projectId: String(project._id) }).sort({
       dueDate: "asc",
     });
@@ -121,11 +141,7 @@ const loadProjectPage = async (req, selectedId) => {
 const renderDashboard = async (req, res, selectedId, message) => {
   const page = await loadProjectPage(req, selectedId);
   if (page.notFound) {
-    return res.status(404).render("error", {
-      title: "404",
-      message: "프로젝트를 찾을 수 없습니다.",
-      userName: req.userName,
-    });
+    return notFound(req, res);;
   }
   const project = page.project;
   const members = page.members;
@@ -175,6 +191,7 @@ const renderDashboard = async (req, res, selectedId, message) => {
         title: snippets[i].title,
         href: `/snippets/${snippets[i]._id}`,
         date: formatDate(snippets[i].updatedAt),
+        time: snippets[i].updatedAt,
       });
     }
     for (let i = 0; i < notes.length && i < 2; i++) {
@@ -184,6 +201,7 @@ const renderDashboard = async (req, res, selectedId, message) => {
         title: notes[i].title,
         href: `/notes/${notes[i]._id}`,
         date: formatDate(notes[i].updatedAt),
+        time: notes[i].updatedAt,
       });
     }
     for (let i = 0; i < links.length && i < 2; i++) {
@@ -193,6 +211,7 @@ const renderDashboard = async (req, res, selectedId, message) => {
         title: links[i].title,
         href: `/links/${links[i]._id}`,
         date: formatDate(links[i].updatedAt),
+        time: links[i].updatedAt,
       });
     }
     for (let i = 0; i < files.length && i < 2; i++) {
@@ -202,8 +221,10 @@ const renderDashboard = async (req, res, selectedId, message) => {
         title: files[i].fileName,
         href: `/files/${files[i]._id}`,
         date: formatDate(files[i].updatedAt),
+        time: files[i].updatedAt,
       });
     }
+    recent.sort((a, b) => b.time - a.time);
 
     // 다가오는 마감 (7일 이내)
     const today = formatDate(new Date());
@@ -247,6 +268,7 @@ const renderDashboard = async (req, res, selectedId, message) => {
     recent,
     upcoming,
     myTasks,
+    statuses,
   });
 };
 
@@ -319,11 +341,7 @@ const editProjectForm = asyncHandler(async (req, res) => {
   });
   if (!project) {
     // error
-    return res.status(404).render("error", {
-      title: "404",
-      message: "프로젝트를 찾을 수 없습니다.",
-      userName: req.userName,
-    });
+    return notFound(req, res);
   }
   res.render("projects/edit", {
     title: "프로젝트 수정",
@@ -373,11 +391,7 @@ const addMember = asyncHandler(async (req, res) => {
   });
   if (!project) {
     // error - no project
-    return res.status(404).render("error", {
-      title: "404",
-      message: "프로젝트를 찾을 수 없습니다.",
-      userName: req.userName,
-    });
+    return notFound(req, res);
   }
   const email = req.body.email.toLowerCase();
   const user = await User.findOne({ email });
@@ -416,4 +430,6 @@ module.exports = {
   editProjectForm,
   updateProject,
   deleteProject,
+  statuses,
+  loadMembers,
 };

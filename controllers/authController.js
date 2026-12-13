@@ -51,10 +51,9 @@ const loginUser = asyncHandler(async (req, res) => {
 
   let user;
   try {
-    // error
     user = await User.findOne({ email: email.toLowerCase() });
   } catch (err) {
-    console.log(err.message);
+    console.error(err.message);
     return res.status(500).render("auth/login", {
       title: "로그인",
       error: "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
@@ -101,7 +100,6 @@ const getRegister = (req, res) => {
 // @route POST /register
 const registerUser = asyncHandler(async (req, res) => {
   const { name, email, password, password2 } = req.body;
-  // error
   if (!name || !email || !password) {
     return res.status(400).render("auth/register", {
       title: "회원가입",
@@ -132,7 +130,7 @@ const registerUser = asyncHandler(async (req, res) => {
       password: hashedPassword,
     });
   } catch (err) {
-    console.log(err.message);
+    console.error(err.message);
     return res.status(500).render("auth/register", {
       title: "회원가입",
       error: "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
