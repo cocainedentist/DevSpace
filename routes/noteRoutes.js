@@ -1,3 +1,7 @@
+/*
+  메모 관리 라우트
+*/
+
 const express = require("express");
 const router = express.Router();
 const { getAllNotes, createNote, getNote, updateNote, deleteNote } = require("../controllers/noteController");
