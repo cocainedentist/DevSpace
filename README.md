@@ -28,10 +28,6 @@ version: 1.0.0
 - **인증:** bcrypt, JSON Web Token, cookie-parser
 - **파일 업로드:** multer
 
-## 실행 방법
-
-- 추가예정
-
 ## 폴더 구조
 
 ```
